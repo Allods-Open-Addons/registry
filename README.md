@@ -1,0 +1,32 @@
+# Allods Open Addons Registry
+
+The registry supplies a signed catalog to Allods Open Addons Manager.
+Each entry identifies one package from a public GitHub release.
+The registry does not install addons or run their scripts.
+
+## Add your first addon
+
+1. Read the [developer instructions](docs/developer.md).
+2. Copy the [minimal JSON example](examples/minimal/addon-manifest.json) or the [YAML example](examples/complete/addon-manifest.yml).
+3. Change the example data.
+4. Check the manifest and the package.
+5. Publish the release in your repository.
+6. Open the [integration form](https://github.com/Allods-Open-Addons/registry/issues/new?template=integration.yml).
+
+Do not open a pull request for an addon.
+The registry bot prepares the pull request.
+A reviewer must approve each change.
+
+## Select a procedure
+
+| Task | Reference |
+| --- | --- |
+| Change the package | [Update an addon](docs/developer.md#update-an-addon) |
+| Change the text or images | [Change the catalog data](docs/developer.md#change-the-catalog-data) |
+| Remove an entry | [Remove an addon](docs/developer.md#remove-an-addon) |
+| Check a field | [Manifest fields](docs/manifest.md) |
+| Configure GitHub | [Operator instructions](docs/operations.md) |
+| Check a catalog | [Catalog format](docs/catalog.md) |
+| Report a security problem | [Security policy](SECURITY.md) |
+
+The examples use fictitious addons. The examples do not add entries to the catalog.
