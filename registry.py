@@ -5,6 +5,7 @@ import json
 import os
 import re
 import tempfile
+from uuid import NAMESPACE_URL, uuid5
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -50,43 +51,87 @@ def request(issue):
         not issue.get("pull_request") and issue["state"] == "open", "Use an open issue"
     )
     body = (issue["body"] or "").replace("\r", "").strip()
-    kinds = {
-        "Integration": ["Repository", "Release tag"],
-        "Update": ["Addon ID", "Release tag"],
-        "Metadata": ["Addon ID", "Commit"],
-        "Unpublish": ["Addon ID", "Reason"],
-    }
-    for kind, fields in kinds.items():
+    for kind in ("Integration", "Update", "Metadata", "Unpublish"):
         if not issue["title"].startswith("[" + kind + "]"):
             continue
-        pattern = r"\n+".join("### " + field + r"\n+([^\n]+)" for field in fields)
-        values = re.fullmatch(pattern, body)
-        check(values, "Invalid issue form")
-        name, ref = map(str.strip, values.groups())
-        check(
-            re.fullmatch(REPO if kind == "Integration" else ID, name),
-            "Invalid repository or ID",
-        )
+        if kind == "Unpublish":
+            match = re.fullmatch(
+                r"### Repository URL\n+https://github\.com/("
+                + REPO
+                + r")/?\n+### Reason\n+([^\n]{1,240})",
+                body,
+            )
+        else:
+            label, path = (
+                ("Commit", "commit")
+                if kind == "Metadata"
+                else ("Release", "releases/tag")
+            )
+            match = re.fullmatch(
+                r"### "
+                + label
+                + r" URL\n+https://github\.com/("
+                + REPO
+                + ")/"
+                + path
+                + r"/([^/\n]+)/?",
+                body,
+            )
+        check(match, "Invalid issue form")
+        repo, ref = match.groups()
         if kind == "Metadata":
             check(re.fullmatch(SHA, ref), "Use the full commit ID")
-        elif kind == "Unpublish":
-            check(0 < len(ref) <= 240, "Invalid reason")
-        else:
+        elif kind != "Unpublish":
             version(ref)
-        return kind, name, ref
+        return kind, repo, ref
     raise ValueError("Unknown issue type")
+
+
+def addon_id(number):
+    check(type(number) is int and number > 0, "Invalid repository ID")
+    return str(uuid5(NAMESPACE_URL, f"https://api.github.com/repositories/{number}"))
+
+
+class WrongForm(ValueError):
+    pass
+
+
+def references(m, current, own):
+    by_url = {
+        "https://github.com/" + e["repository"].lower(): key
+        for key, e in current.items()
+    }
+
+    def resolve(url):
+        key = by_url.get(url.lower())
+        check(
+            key and key != own and current[key]["enabled"],
+            "Use another registered repository: " + url,
+        )
+        return key
+
+    result = {
+        "conflicts": [
+            dict(id=resolve(c["repository"]), severity=c["severity"])
+            for c in m.get("conflicts", [])
+        ]
+    }
+    if m.get("replacement"):
+        result["replacement"] = resolve(m["replacement"])
+    return result
 
 
 def entries(root):
     result = {}
-    owners = {}
+    urls = set()
     for p in sorted((root / "addons").glob("*/entry.json")):
         e = load(p)
         m = e["manifest"]
         validate(m)
         id = p.parent.name
         check(
-            re.fullmatch(ID, id) and id == e["id"] == m["name"].lower(), "ID mismatch"
+            re.fullmatch(ID, id) and id == e["id"] == addon_id(e["repositoryId"]),
+            "ID mismatch",
         )
         r = e["release"]
         version(r["tag"])
@@ -111,16 +156,23 @@ def entries(root):
                 e[key] == digest((p.parent / (key + ".json")).read_bytes()),
                 "Snapshot mismatch",
             )
-        for folder in [id, *m["configs"]]:
-            check(
-                owners.setdefault(folder.lower(), id) == id,
-                "Name or configuration folder in use",
-            )
-        check(
-            not any(x["repositoryId"] == e["repositoryId"] for x in result.values()),
-            "Repository already in use",
-        )
+        check(e["repository"].lower() not in urls, "Duplicate repository URL")
+        urls.add(e["repository"].lower())
         result[id] = e
+    for key, entry in result.items():
+        links = entry["references"]
+        for ref in links["conflicts"]:
+            check(
+                ref["id"] in result
+                and ref["id"] != key
+                and ref["severity"] in {"warning", "incompatible"},
+                "Invalid conflict",
+            )
+        if "replacement" in links:
+            check(
+                links["replacement"] in result and links["replacement"] != key,
+                "Invalid replacement",
+            )
     return result
 
 
@@ -139,41 +191,39 @@ def revoked(root):
 
 def prepare(issue, root=ROOT, factory=Source):
     kind, name, ref = request(issue)
-    author = issue["user"]["id"]
     current = entries(root)
-    operator = author in load(root / "policies/operators.json")
-    old = None
-    if kind == "Integration":
-        repo = name
-    else:
-        old = current.get(name)
+    repo = name
+    if kind == "Unpublish":
+        old = next(
+            (e for e in current.values() if e["repository"].lower() == name.lower()),
+            None,
+        )
         check(old and old["enabled"], "Unknown or inactive addon")
-        check(operator or author in old["maintainers"], "Not a maintainer")
-        repo = old["repository"]
-        if kind == "Unpublish":
-            old.update(enabled=False, issue=issue["number"], withdrawal=ref)
-            dump(root / "addons" / name / "entry.json", old)
-            return name
+        old.update(enabled=False, issue=issue["number"], withdrawal=ref)
+        dump(root / "addons" / old["id"] / "entry.json", old)
+        return old["id"]
     src = factory(repo, ref)
     info = src.info
+    id = addon_id(info["id"])
+    old = current.get(id)
+    if old and kind == "Integration":
+        raise WrongForm("Update" if old["enabled"] else "Inactive")
+    if not old and kind != "Integration":
+        raise WrongForm("Integration")
     if old:
         check(
-            info["id"] == old["repositoryId"] and info["owner"]["id"] == old["ownerId"],
-            "Source identity changed",
-        )
-    else:
-        check(
-            operator or author == info["owner"]["id"],
-            "Ask the repository owner or a registry operator to open the issue",
+            old["enabled"] and info["owner"]["id"] == old["ownerId"],
+            "Inactive addon or new owner",
         )
     m = manifest(src)
-    id = m["name"].lower()
+    links = old["references"] if kind == "Metadata" else references(m, current, id)
     folder = root / "addons" / id
-    check(
-        (old and m["name"] == old["manifest"]["name"])
-        or (not old and id not in current),
-        "Name mismatch or duplicate",
-    )
+    if old:
+        check(
+            m.get("installName", m["name"])
+            == old["manifest"].get("installName", old["manifest"]["name"]),
+            "Installation name changed",
+        )
     if kind == "Metadata":
         for field in ["name", "release", "configs", "license", "conflicts"]:
             check(
@@ -224,7 +274,7 @@ def prepare(issue, root=ROOT, factory=Source):
         ownerId=info["owner"]["id"],
         repositoryId=info["id"],
         repository=repo,
-        maintainers=old["maintainers"] if old else [author],
+        references=links,
         manifest=m,
         manifestCommit=src.commit,
         release=release,
@@ -247,6 +297,29 @@ def catalog(root, revision, serial):
         for e in entries(root).values()
         if e["enabled"] and e["release"]["digest"] not in blocked
     ]
+    groups = {}
+    for e in visible:
+        m = e["manifest"]
+        install = m.get("installName", m["name"])
+        for path in [
+            "addons/" + install,
+            "addons/" + m["release"]["asset"],
+            *["configs/" + x for x in m["configs"]],
+        ]:
+            if path.endswith(".zip") and path.startswith("addons/"):
+                continue
+            groups.setdefault(path.casefold(), set()).add(e["id"])
+    blocked_pairs = {e["id"]: set() for e in visible}
+    for e in visible:
+        for c in e["references"]["conflicts"]:
+            if c["severity"] == "incompatible" and c["id"] in blocked_pairs:
+                blocked_pairs[e["id"]].add(c["id"])
+                blocked_pairs[c["id"]].add(e["id"])
+    for e in visible:
+        e["incompatible"] = sorted(
+            blocked_pairs[e["id"]].union(*(g for g in groups.values() if e["id"] in g))
+            - {e["id"]}
+        )
     now = utc()
     return dict(
         schema=1,
@@ -265,22 +338,28 @@ def publish(root, dist, revision, serial, pin, secrets):
     for e in index["addons"]:
         data = (root / "addons" / e["id"] / "resources.json").read_bytes()
         (dist / ("resources-" + e["id"] + ".json")).write_bytes(data)
-    sign_release(root/"roots",dist,serial,pin,secrets)
+    sign_release(root / "roots", dist, serial, pin, secrets)
 
 
-def verify(dist,bootstrap,last=0,previous_digest=None):
-    payload,serial=authenticated_index(dist,bootstrap)
-    index=json.loads(payload)
-    check(index["schema"]==1 and index["serial"]==serial and
-        (serial>last or (serial==last and digest(payload)==previous_digest))
-        and datetime.fromisoformat(index["created"])<=utc()<datetime.fromisoformat(index["expires"]),
-        "Old, inconsistent or expired catalog")
-    blocked={row["digest"] for row in index["revoked"]}
+def verify(dist, bootstrap, last=0, previous_digest=None):
+    payload, serial = authenticated_index(dist, bootstrap)
+    index = json.loads(payload)
+    check(
+        index["schema"] == 1
+        and index["serial"] == serial
+        and (serial > last or (serial == last and digest(payload) == previous_digest))
+        and datetime.fromisoformat(index["created"])
+        <= utc()
+        < datetime.fromisoformat(index["expires"]),
+        "Old, inconsistent or expired catalog",
+    )
+    blocked = {row["digest"] for row in index["revoked"]}
     for e in index["addons"]:
-        check(e["release"]["digest"] not in blocked,"Revoked package")
+        check(e["release"]["digest"] not in blocked, "Revoked package")
         check(
             re.fullmatch(ID, e["id"])
-            and digest((dist / ("resources-" + e["id"] + ".json")).read_bytes()) == e["resources"],
+            and digest((dist / ("resources-" + e["id"] + ".json")).read_bytes())
+            == e["resources"],
             "Changed resources",
         )
     return index
@@ -299,7 +378,7 @@ def main():
     p.add_argument("revision")
     p.add_argument("serial", type=int)
     p = sub.add_parser("verify")
-    p.add_argument("bootstrap",type=Path)
+    p.add_argument("bootstrap", type=Path)
     p.add_argument("--previous-digest")
     p.add_argument("--last", type=int, default=0)
     args = ap.parse_args()
@@ -323,7 +402,12 @@ def main():
             and event["sender"]["id"] == event["issue"]["user"]["id"],
             "Invalid event",
         )
-        id = prepare(event["issue"])
+        try:
+            id = prepare(event["issue"])
+        except WrongForm as error:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as f:
+                print("redirect=" + str(error), file=f)
+            return
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as f:
             print("addon=" + id, file=f)
     elif args.action == "audit":
@@ -331,11 +415,19 @@ def main():
     elif args.action == "publish":
         dist = ROOT / "dist"
         check(not dist.exists(), "Use a new output directory")
-        pin=os.environ["ROOT_PIN"]
-        publish(ROOT,dist,args.revision,args.serial,pin,os.environ)
-        verify(dist,(ROOT/"roots/1.root.json").read_bytes(),args.serial-1)
+        pin = os.environ["ROOT_PIN"]
+        publish(ROOT, dist, args.revision, args.serial, pin, os.environ)
+        verify(dist, (ROOT / "roots/1.root.json").read_bytes(), args.serial - 1)
     else:
-        print("Verified serial:",verify(ROOT/"dist",args.bootstrap.read_bytes(),args.last,args.previous_digest)["serial"])
+        print(
+            "Verified serial:",
+            verify(
+                ROOT / "dist",
+                args.bootstrap.read_bytes(),
+                args.last,
+                args.previous_digest,
+            )["serial"],
+        )
 
 
 if __name__ == "__main__":

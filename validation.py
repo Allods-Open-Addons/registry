@@ -15,7 +15,7 @@ SCHEMA = json.loads(
     (ROOT / "schemas/1.0.0/addon-manifest.schema.json").read_text("utf8")
 )
 FILES = ["addon-manifest." + ext for ext in ("yml", "yaml", "json")]
-ID = r"[a-z0-9][a-z0-9_-]{1,63}"
+ID = r"[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 REPO = r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}"
 SHA = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 TAG = r"v?(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
@@ -124,9 +124,8 @@ def validate(m):
         words = [t[lang] for t in m["tags"] if lang in t]
         unique(words)
         check(all(t == t.lower() for t in words), "Use lowercase tags")
-    name = path_ok(m["name"])
-    unique([name] + [c["name"] for c in m.get("conflicts", [])])
-    check(m.get("replacement", "").casefold() != name.casefold(), "Self replacement")
+    path_ok(m.get("installName", m["name"]))
+    unique([c["repository"] for c in m.get("conflicts", [])])
     unique(m["configs"])
     for p in m["configs"] + [m["license"]["file"], m["release"]["asset"]]:
         path_ok(p)
@@ -158,7 +157,7 @@ def validate(m):
 
 def inspect(file, m, tag):
     version(tag)
-    name = m["name"]
+    name = m.get("installName", m["name"])
     base = (
         ("Mods/Addons/" if m["release"]["asset"].endswith(".pak") else "") + name + "/"
     )

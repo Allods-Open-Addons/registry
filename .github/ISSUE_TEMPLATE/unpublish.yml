@@ -1,20 +1,18 @@
-name: Remove an addon from the catalog
-description: Remove an addon from the catalog. Keep the title prefix.
+name: Request addon removal
+description: Submit a request for review. Keep the title prefix.
 title: "[Unpublish] "
 body:
   - type: input
     id: source
     attributes:
-      label: Addon ID
-      description: Enter the ID in lowercase letters.
-      placeholder: "exampleaddon"
+      label: Repository URL
+      placeholder: "https://github.com/example/ExampleAddon"
     validations:
       required: true
   - type: input
-    id: reference
+    id: reason
     attributes:
       label: Reason
-      description: Give the reason in one line.
       placeholder: "End of support"
     validations:
       required: true

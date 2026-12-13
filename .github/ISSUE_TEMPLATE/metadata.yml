@@ -1,20 +1,11 @@
-name: Change the catalog text or images
-description: Change the catalog text or images. Keep the title prefix.
+name: Change catalog information
+description: Submit a request for review. Keep the title prefix.
 title: "[Metadata] "
 body:
   - type: input
     id: source
     attributes:
-      label: Addon ID
-      description: Enter the ID in lowercase letters.
-      placeholder: "exampleaddon"
-    validations:
-      required: true
-  - type: input
-    id: reference
-    attributes:
-      label: Commit
-      description: Enter the full commit ID.
-      placeholder: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      label: Commit URL
+      placeholder: "https://github.com/example/ExampleAddon/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     validations:
       required: true

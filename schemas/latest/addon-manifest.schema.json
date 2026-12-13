@@ -42,7 +42,7 @@
       "minLength": 1,
       "maxLength": 64,
       "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
-      "description": "Use the exact directory name in the package. Keep this name for all releases.",
+      "description": "Give the catalog name. Two addons can have the same name.",
       "examples": [
         "ExampleNotes"
       ]
@@ -64,12 +64,10 @@
     },
     "replacement": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 64,
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
-      "description": "Give the name of the replacement addon only for a deprecated or archived addon.",
+      "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+      "description": "Give the GitHub repository URL of the registered replacement addon.",
       "examples": [
-        "ExampleNotesNext"
+        "https://github.com/example/ExampleNotesNext"
       ]
     },
     "authors": {
@@ -599,16 +597,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
-            "description": "Give the exact name of the other addon.",
-            "examples": [
-              "ExampleBook"
-            ]
-          },
           "severity": {
             "enum": [
               "warning",
@@ -652,16 +640,24 @@
                 "eng": "Duplicate notifications"
               }
             ]
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+            "description": "Copy the GitHub repository URL of the other registered addon.",
+            "examples": [
+              "https://github.com/example/ExampleBook"
+            ]
           }
         },
         "required": [
-          "name",
+          "repository",
           "severity"
         ],
         "description": "Describe one conflict.",
         "examples": [
           {
-            "name": "ExampleBook",
+            "repository": "https://github.com/example/ExampleBook",
             "severity": "warning",
             "reason": {
               "ru": "Повторные уведомления",
@@ -677,7 +673,7 @@
       "examples": [
         [
           {
-            "name": "ExampleBook",
+            "repository": "https://github.com/example/ExampleBook",
             "severity": "warning",
             "reason": {
               "ru": "Повторные уведомления",
@@ -737,6 +733,16 @@
           }
         ]
       ]
+    },
+    "installName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
+      "description": "Give the directory name and the descriptor name. If you omit this field, the registry uses name.",
+      "examples": [
+        "ExampleNotes"
+      ]
     }
   },
   "required": [
@@ -774,7 +780,7 @@
       },
       "name": "ExampleNotes",
       "status": "deprecated",
-      "replacement": "ExampleNotesNext",
+      "replacement": "https://github.com/example/ExampleNotesNext",
       "authors": [
         {
           "name": "Example Author",
@@ -834,7 +840,7 @@
       ],
       "conflicts": [
         {
-          "name": "ExampleBook",
+          "repository": "https://github.com/example/ExampleBook",
           "severity": "warning",
           "reason": {
             "ru": "Повторные уведомления",

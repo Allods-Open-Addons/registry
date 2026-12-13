@@ -59,7 +59,7 @@ configs: [ExampleNotes]
 
 # List other addons that can cause problems with this addon.
 conflicts:
-  - name: ExampleBook
+  - repository: https://github.com/example/ExampleBook
     severity: warning
     reason: {ru: Повторные уведомления, eng: Duplicate notifications}
 

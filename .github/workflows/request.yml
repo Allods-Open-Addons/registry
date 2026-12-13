@@ -7,7 +7,7 @@ permissions:
   issues: write
 jobs:
   request:
-    if: startsWith(github.event.issue.title, '[')
+    if: github.event.repository.private == false && startsWith(github.event.issue.title, '[')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -23,7 +23,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python registry.py issue
+      - name: Explain a rejected request
+        if: steps.check.outputs.redirect != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          FORM: ${{ steps.check.outputs.redirect }}
+        run: |
+          set -eu
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/new?template="
+          case "$FORM" in
+            Update) message="This addon is already registered. [Submit an update](${base}update.yml)." ;;
+            Integration) message="This addon is not registered. [Add an addon](${base}integration.yml)." ;;
+            Inactive) message="This addon is inactive. Contact a registry reviewer." ;;
+            *) exit 1 ;;
+          esac
+          gh issue close "$NUMBER" --comment "$message" --reason "not planned"
       - name: Get a token for this repository
+        if: steps.check.outputs.addon != ''
         id: bot
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
@@ -32,6 +49,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Open the pull request
+        if: steps.check.outputs.addon != ''
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           ADDON: ${{ steps.check.outputs.addon }}
