@@ -3,6 +3,7 @@
 import argparse
 import base64
 import hashlib
+import os
 import re
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -165,6 +166,57 @@ def authenticated_index(dist, bootstrap):
         return data, Metadata.from_file(str(Path(tmp) / "targets.json")).signed.version
 
 
+SLOTS = ("root-a", "root-b", "root-c", *ONLINE)
+
+
+def public_key(value):
+    return SSlibKey.from_crypto(
+        Ed25519PublicKey.from_public_bytes(base64.b64decode(value, validate=True))
+    )
+
+
+def slots(md):
+    policy(md, md.signed.version)
+    keys = [
+        md.signed.keys[kid]
+        for role in ("root", *ONLINE)
+        for kid in md.signed.roles[role].keyids
+    ]
+    return dict(zip(SLOTS, keys, strict=True))
+
+
+def describe(md):
+    print("Root", md.signed.version, "expires", md.signed.expires)
+    for slot, key in slots(md).items():
+        print(
+            slot, base64.b64encode(bytes.fromhex(key.keyval["public"])).decode("ascii")
+        )
+    print("Signed content SHA-256", hashlib.sha256(md.signed_bytes).hexdigest())
+
+
+def save_new(path, md):
+    payload = md.to_bytes()
+    with path.open("xb") as f:
+        f.write(payload)
+
+
+def rotate(folder, pin, replacements):
+    previous, paths = chain(folder, pin)
+    keys = slots(previous)
+    used = {kid for path in paths for kid in Metadata.from_file(str(path)).signed.keys}
+    changed = set()
+    for slot, value in replacements:
+        check(slot in keys and slot not in changed, "Unknown or repeated role")
+        key = public_key(value)
+        check(key.keyid not in used, "Use a fresh key")
+        keys[slot] = key
+        changed.add(slot)
+    v = previous.signed.version + 1
+    md = root_document(v, list(keys.values()))
+    save_new(folder / f"{v}.root.json", md)
+    describe(md)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -172,6 +224,29 @@ def main():
     p.add_argument("version", type=int)
     p.add_argument("output", type=Path)
     p.add_argument("public", nargs=6)
+    p = sub.add_parser(
+        "show",
+        help="Display public keys for independent comparison. This does not verify signatures.",
+    )
+    p.add_argument("file", type=Path)
+    p = sub.add_parser(
+        "rotate", help="Create the next unsigned root from a verified chain."
+    )
+    p.add_argument("folder", type=Path)
+    p.add_argument("pin")
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "--replace",
+        nargs=2,
+        action="append",
+        metavar=("ROLE", "PUBLIC"),
+        help="Repeat for each changed role: " + ", ".join(SLOTS),
+    )
+    group.add_argument(
+        "--renew",
+        action="store_true",
+        help="Keep all public keys and renew the expiration.",
+    )
     p = sub.add_parser("sign")
     p.add_argument("file", type=Path)
     p.add_argument("key", type=Path)
@@ -180,20 +255,28 @@ def main():
     p.add_argument("pin")
     a = ap.parse_args()
     if a.cmd == "create":
-        keys = [
-            SSlibKey.from_crypto(
-                Ed25519PublicKey.from_public_bytes(base64.b64decode(x, validate=True))
-            )
-            for x in a.public
-        ]
-        with a.output.open("xb") as f:
-            f.write(root_document(a.version, keys).to_bytes())
+        check(a.version == 1, "Use rotate for later versions")
+        save_new(a.output, root_document(1, [public_key(x) for x in a.public]))
+    elif a.cmd == "show":
+        md = Metadata.from_file(str(a.file))
+        check(isinstance(md.signed, Root), "Expected root")
+        describe(md)
+    elif a.cmd == "rotate":
+        rotate(a.folder, a.pin, a.replace or [])
     elif a.cmd == "sign":
         md = Metadata.from_file(str(a.file))
         check(isinstance(md.signed, Root), "Only sign root documents")
         policy(md, md.signed.version)
-        md.sign(signer(a.key.read_bytes()), append=True)
-        a.file.write_bytes(md.to_bytes())
+        check(not md.signed.is_expired(), "Expired root")
+        key = signer(a.key.read_bytes())
+        check(
+            key.public_key.keyid not in md.signatures,
+            "Key already signed this document",
+        )
+        md.sign(key, append=True)
+        with tempfile.NamedTemporaryFile(dir=a.file.parent, delete=False) as tmp:
+            tmp.write(md.to_bytes())
+        os.replace(tmp.name, a.file)
     else:
         latest, _ = chain(a.folder, a.pin)
         print("Verified root", latest.signed.version, "expires", latest.signed.expires)
