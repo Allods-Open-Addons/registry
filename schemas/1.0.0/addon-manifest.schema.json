@@ -9,25 +9,43 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1024,
-      "pattern": "^https://[^\\s]+$"
+      "pattern": "^https://[^\\s]+$",
+      "description": "Optional editor reference. The registry selects its local schema from schema.version.",
+      "examples": [
+        "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json"
+      ]
     },
     "schema": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "version": {
-          "const": "1.0.0"
+          "const": "1.0.0",
+          "description": "Use the schema version. The release tag gives the addon version.",
+          "examples": [
+            "1.0.0"
+          ]
         }
       },
       "required": [
         "version"
+      ],
+      "description": "Identify the manifest format.",
+      "examples": [
+        {
+          "version": "1.0.0"
+        }
       ]
     },
     "name": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
+      "description": "Use the exact directory name in the package. Keep this name for all releases.",
+      "examples": [
+        "ExampleNotes"
+      ]
     },
     "status": {
       "enum": [
@@ -38,13 +56,21 @@
         "maintenance",
         "deprecated",
         "archived"
+      ],
+      "description": "Select the development status. This value does not give approval for a release.",
+      "examples": [
+        "deprecated"
       ]
     },
     "replacement": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
+      "description": "Give the name of the replacement addon only for a deprecated or archived addon.",
+      "examples": [
+        "ExampleNotesNext"
+      ]
     },
     "authors": {
       "type": "array",
@@ -55,22 +81,46 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 60
+            "maxLength": 60,
+            "description": "Give the name that players see.",
+            "examples": [
+              "Example Author"
+            ]
           },
           "github": {
             "type": "string",
             "minLength": 1,
             "maxLength": 39,
-            "pattern": "^[a-zA-Z0-9-]+$"
+            "pattern": "^[a-zA-Z0-9-]+$",
+            "description": "Give the GitHub login without the @ sign.",
+            "examples": [
+              "example"
+            ]
           }
         },
         "required": [
           "name"
+        ],
+        "description": "Identify one author.",
+        "examples": [
+          {
+            "name": "Example Author",
+            "github": "example"
+          }
         ]
       },
       "minItems": 1,
       "maxItems": 12,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "description": "List the authors in display order. This list gives no access rights.",
+      "examples": [
+        [
+          {
+            "name": "Example Author",
+            "github": "example"
+          }
+        ]
+      ]
     },
     "license": {
       "type": "object",
@@ -85,17 +135,32 @@
             "MPL-2.0",
             "GPL-2.0-only",
             "GPL-3.0-only"
+          ],
+          "description": "Use an accepted SPDX identifier. The identifier must agree with the license file.",
+          "examples": [
+            "MIT"
           ]
         },
         "file": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100
+          "maxLength": 100,
+          "description": "Give the path to the license file in the repository.",
+          "examples": [
+            "LICENSE"
+          ]
         }
       },
       "required": [
         "id",
         "file"
+      ],
+      "description": "Identify the open source license for this release.",
+      "examples": [
+        {
+          "id": "MIT",
+          "file": "LICENSE"
+        }
       ]
     },
     "description": {
@@ -109,16 +174,31 @@
             "ru": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 120
+              "maxLength": 120,
+              "description": "Required Russian value.",
+              "examples": [
+                "Заметки об игроках"
+              ]
             },
             "eng": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 120
+              "maxLength": 120,
+              "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
+              "examples": [
+                "Notes about players"
+              ]
             }
           },
           "required": [
             "ru"
+          ],
+          "description": "Write one short description for the catalog. Use plain text only.",
+          "examples": [
+            {
+              "ru": "Заметки об игроках",
+              "eng": "Notes about players"
+            }
           ]
         },
         "full": {
@@ -129,22 +209,50 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "\\.(md|html)$"
+              "pattern": "\\.(md|html)$",
+              "description": "Required Russian value.",
+              "examples": [
+                "docs/ru.html"
+              ]
             },
             "eng": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "\\.(md|html)$"
+              "pattern": "\\.(md|html)$",
+              "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
+              "examples": [
+                "docs/en.md"
+              ]
             }
           },
           "required": [
             "ru"
+          ],
+          "description": "Give the path to an HTML or Markdown file for each language. If you omit this field, the manager can use the README.",
+          "examples": [
+            {
+              "ru": "docs/ru.html",
+              "eng": "docs/en.md"
+            }
           ]
         }
       },
       "required": [
         "short"
+      ],
+      "description": "Supply the text for the catalog and the addon page.",
+      "examples": [
+        {
+          "short": {
+            "ru": "Заметки об игроках",
+            "eng": "Notes about players"
+          },
+          "full": {
+            "ru": "docs/ru.html",
+            "eng": "docs/en.md"
+          }
+        }
       ]
     },
     "tags": {
@@ -157,22 +265,46 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 32,
-            "pattern": "^[^#\\r\\n]+$"
+            "pattern": "^[^#\\r\\n]+$",
+            "description": "Required Russian value.",
+            "examples": [
+              "заметки"
+            ]
           },
           "eng": {
             "type": "string",
             "minLength": 1,
             "maxLength": 32,
-            "pattern": "^[^#\\r\\n]+$"
+            "pattern": "^[^#\\r\\n]+$",
+            "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
+            "examples": [
+              "notes"
+            ]
           }
         },
         "required": [
           "ru"
+        ],
+        "description": "Give one tag and its translation. Keep both names in the same item.",
+        "examples": [
+          {
+            "ru": "заметки",
+            "eng": "notes"
+          }
         ]
       },
       "minItems": 1,
       "maxItems": 15,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "description": "Give 1 to 15 different search terms. Use lowercase letters. Do not add a number sign.",
+      "examples": [
+        [
+          {
+            "ru": "заметки",
+            "eng": "notes"
+          }
+        ]
+      ]
     },
     "assets": {
       "type": "object",
@@ -186,13 +318,21 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "\\.(png|jpg|jpeg|webp)$"
+              "pattern": "\\.(png|jpg|jpeg|webp)$",
+              "description": "Give the cover image path. Maximum size is 3 MiB.",
+              "examples": [
+                "media/cover.png"
+              ]
             },
             "icon": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "\\.(png|jpg|jpeg|webp)$"
+              "pattern": "\\.(png|jpg|jpeg|webp)$",
+              "description": "Use a square icon of 256 by 256 pixels. Maximum size is 512 KiB.",
+              "examples": [
+                "media/icon.png"
+              ]
             },
             "carousel": {
               "type": "array",
@@ -200,14 +340,34 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "\\.(png|jpg|jpeg|webp)$"
+                "pattern": "\\.(png|jpg|jpeg|webp)$",
+                "description": "Give one image path. Maximum size is 5 MiB.",
+                "examples": [
+                  "media/first.png"
+                ]
               },
               "minItems": 0,
               "maxItems": 10,
-              "uniqueItems": true
+              "uniqueItems": true,
+              "description": "Give up to 10 additional images in display order.",
+              "examples": [
+                [
+                  "media/first.png"
+                ]
+              ]
             }
           },
-          "required": []
+          "required": [],
+          "description": "Use PNG, JPEG or WebP files without animation.",
+          "examples": [
+            {
+              "main": "media/cover.png",
+              "icon": "media/icon.png",
+              "carousel": [
+                "media/first.png"
+              ]
+            }
+          ]
         },
         "docs": {
           "type": "object",
@@ -217,7 +377,11 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "\\.(md|html)$"
+              "pattern": "\\.(md|html)$",
+              "description": "Give the path to a Markdown or HTML file. The default is README.md.",
+              "examples": [
+                "README.md"
+              ]
             },
             "links": {
               "type": "array",
@@ -232,39 +396,119 @@
                       "ru": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 90
+                        "maxLength": 90,
+                        "description": "Required Russian value.",
+                        "examples": [
+                          "Помощь"
+                        ]
                       },
                       "eng": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 90
+                        "maxLength": 90,
+                        "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
+                        "examples": [
+                          "Help"
+                        ]
                       }
                     },
                     "required": [
                       "ru"
+                    ],
+                    "description": "Give the link label in each language.",
+                    "examples": [
+                      {
+                        "ru": "Помощь",
+                        "eng": "Help"
+                      }
                     ]
                   },
                   "url": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 1024,
-                    "pattern": "^https://[^\\s]+$"
+                    "pattern": "^https://[^\\s]+$",
+                    "description": "Give the complete HTTPS URL for this page.",
+                    "examples": [
+                      "https://example.org/help"
+                    ]
                   }
                 },
                 "required": [
                   "title",
                   "url"
+                ],
+                "description": "Specify one link and its label.",
+                "examples": [
+                  {
+                    "title": {
+                      "ru": "Помощь",
+                      "eng": "Help"
+                    },
+                    "url": "https://example.org/help"
+                  }
                 ]
               },
               "minItems": 0,
               "maxItems": 10,
-              "uniqueItems": true
+              "uniqueItems": true,
+              "description": "List links to external pages.",
+              "examples": [
+                [
+                  {
+                    "title": {
+                      "ru": "Помощь",
+                      "eng": "Help"
+                    },
+                    "url": "https://example.org/help"
+                  }
+                ]
+              ]
             }
           },
-          "required": []
+          "required": [],
+          "description": "Specify the README and additional links.",
+          "examples": [
+            {
+              "readme": "README.md",
+              "links": [
+                {
+                  "title": {
+                    "ru": "Помощь",
+                    "eng": "Help"
+                  },
+                  "url": "https://example.org/help"
+                }
+              ]
+            }
+          ]
         }
       },
-      "required": []
+      "required": [],
+      "description": "Use paths from the repository root. Use files from the specified commit.",
+      "examples": [
+        {
+          "images": {
+            "main": "media/cover.png",
+            "icon": "media/icon.png",
+            "carousel": [
+              "media/first.png"
+            ]
+          },
+          "docs": {
+            "readme": "README.md",
+            "links": [
+              {
+                "title": {
+                  "ru": "Помощь",
+                  "eng": "Help"
+                },
+                "url": "https://example.org/help"
+              }
+            ]
+          }
+        }
+      ]
     },
     "release": {
       "type": "object",
@@ -274,11 +518,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*\\.(pak|zip)$"
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*\\.(pak|zip)$",
+          "description": "Use the exact file name with the .pak or .zip extension. Do not include a directory or a URL.",
+          "examples": [
+            "ExampleNotes.pak"
+          ]
         }
       },
       "required": [
         "asset"
+      ],
+      "description": "Specify the file that the developer uploads to GitHub Releases.",
+      "examples": [
+        {
+          "asset": "ExampleNotes.pak"
+        }
       ]
     },
     "changelog": {
@@ -289,17 +543,32 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "\\.(md|html)$"
+          "pattern": "\\.(md|html)$",
+          "description": "Required Russian value.",
+          "examples": [
+            "docs/ru.md"
+          ]
         },
         "eng": {
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "\\.(md|html)$"
+          "pattern": "\\.(md|html)$",
+          "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
+          "examples": [
+            "docs/changes.md"
+          ]
         }
       },
       "required": [
         "ru"
+      ],
+      "description": "Give the path to the change history in each language. Use Markdown or HTML.",
+      "examples": [
+        {
+          "ru": "docs/ru.md",
+          "eng": "docs/changes.md"
+        }
       ]
     },
     "configs": {
@@ -308,11 +577,21 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 64,
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
+        "description": "Give one directory name below data/Mods/Configs. Do not include a path.",
+        "examples": [
+          "ExampleNotes"
+        ]
       },
       "minItems": 0,
       "maxItems": 10,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "description": "List the configuration directories for this addon. Use an empty list if there are no directories.",
+      "examples": [
+        [
+          "ExampleNotes"
+        ]
+      ]
     },
     "conflicts": {
       "type": "array",
@@ -324,12 +603,20 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64,
-            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$",
+            "description": "Give the exact name of the other addon.",
+            "examples": [
+              "ExampleBook"
+            ]
           },
           "severity": {
             "enum": [
               "warning",
               "incompatible"
+            ],
+            "description": "Use warning if the player can continue. Use incompatible if the manager must stop the installation.",
+            "examples": [
+              "warning"
             ]
           },
           "reason": {
@@ -339,27 +626,66 @@
               "ru": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 250
+                "maxLength": 250,
+                "description": "Required Russian value.",
+                "examples": [
+                  "Повторные уведомления"
+                ]
               },
               "eng": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 250
+                "maxLength": 250,
+                "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
+                "examples": [
+                  "Duplicate notifications"
+                ]
               }
             },
             "required": [
               "ru"
+            ],
+            "description": "Tell the player what can occur if both addons are present.",
+            "examples": [
+              {
+                "ru": "Повторные уведомления",
+                "eng": "Duplicate notifications"
+              }
             ]
           }
         },
         "required": [
           "name",
           "severity"
+        ],
+        "description": "Describe one conflict.",
+        "examples": [
+          {
+            "name": "ExampleBook",
+            "severity": "warning",
+            "reason": {
+              "ru": "Повторные уведомления",
+              "eng": "Duplicate notifications"
+            }
+          }
         ]
       },
       "minItems": 0,
       "maxItems": 50,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "description": "List other addons that can cause problems with this addon.",
+      "examples": [
+        [
+          {
+            "name": "ExampleBook",
+            "severity": "warning",
+            "reason": {
+              "ru": "Повторные уведомления",
+              "eng": "Duplicate notifications"
+            }
+          }
+        ]
+      ]
     },
     "donation": {
       "type": "array",
@@ -370,23 +696,47 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 60
+            "maxLength": 60,
+            "description": "Give the name of the service.",
+            "examples": [
+              "Example"
+            ]
           },
           "url": {
             "type": "string",
             "minLength": 1,
             "maxLength": 1024,
-            "pattern": "^https://[^\\s]+$"
+            "pattern": "^https://[^\\s]+$",
+            "description": "Give the complete HTTPS URL of the payment page.",
+            "examples": [
+              "https://example.org/support"
+            ]
           }
         },
         "required": [
           "name",
           "url"
+        ],
+        "description": "Specify one service for voluntary payments.",
+        "examples": [
+          {
+            "name": "Example",
+            "url": "https://example.org/support"
+          }
         ]
       },
       "minItems": 0,
       "maxItems": 5,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "description": "Give optional links for financial support.",
+      "examples": [
+        [
+          {
+            "name": "Example",
+            "url": "https://example.org/support"
+          }
+        ]
+      ]
     }
   },
   "required": [
@@ -414,5 +764,90 @@
         ]
       }
     }
-  }
+  },
+  "description": "This file gives the registry the data for one addon. Put one manifest in the root directory of the repository.",
+  "examples": [
+    {
+      "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
+      "schema": {
+        "version": "1.0.0"
+      },
+      "name": "ExampleNotes",
+      "status": "deprecated",
+      "replacement": "ExampleNotesNext",
+      "authors": [
+        {
+          "name": "Example Author",
+          "github": "example"
+        }
+      ],
+      "license": {
+        "id": "MIT",
+        "file": "LICENSE"
+      },
+      "description": {
+        "short": {
+          "ru": "Заметки об игроках",
+          "eng": "Notes about players"
+        },
+        "full": {
+          "ru": "docs/ru.html",
+          "eng": "docs/en.md"
+        }
+      },
+      "tags": [
+        {
+          "ru": "заметки",
+          "eng": "notes"
+        }
+      ],
+      "assets": {
+        "images": {
+          "main": "media/cover.png",
+          "icon": "media/icon.png",
+          "carousel": [
+            "media/first.png"
+          ]
+        },
+        "docs": {
+          "readme": "README.md",
+          "links": [
+            {
+              "title": {
+                "ru": "Помощь",
+                "eng": "Help"
+              },
+              "url": "https://example.org/help"
+            }
+          ]
+        }
+      },
+      "release": {
+        "asset": "ExampleNotes.pak"
+      },
+      "changelog": {
+        "ru": "docs/ru.md",
+        "eng": "docs/changes.md"
+      },
+      "configs": [
+        "ExampleNotes"
+      ],
+      "conflicts": [
+        {
+          "name": "ExampleBook",
+          "severity": "warning",
+          "reason": {
+            "ru": "Повторные уведомления",
+            "eng": "Duplicate notifications"
+          }
+        }
+      ],
+      "donation": [
+        {
+          "name": "Example",
+          "url": "https://example.org/support"
+        }
+      ]
+    }
+  ]
 }

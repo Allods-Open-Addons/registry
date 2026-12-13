@@ -1,14 +1,26 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json
+
+# Identify the manifest format.
 schema:
   version: "1.0.0"
+
+# Use the exact directory name in the package. Keep this name for all releases.
 name: ExampleNotes
+
+# Select the development status. This value does not give approval for a release.
 status: beta
+
+# List the authors in display order. This list gives no access rights.
 authors:
   - name: Example Author
     github: example
+
+# Identify the open source license for this release.
 license:
   id: MIT
   file: LICENSE
+
+# Supply the text for the catalog and the addon page.
 description:
   short:
     ru: Заметки об игроках
@@ -16,9 +28,13 @@ description:
   full:
     ru: docs/ru.html
     eng: docs/en.md
+
+# Give 1 to 15 different search terms. Use lowercase letters. Do not add a number sign.
 tags:
   - {ru: заметки, eng: notes}
   - {ru: игроки, eng: players}
+
+# Use paths from the repository root. Use files from the specified commit.
 assets:
   images:
     main: media/cover.png
@@ -29,15 +45,25 @@ assets:
     links:
       - title: {ru: Справка, eng: Help}
         url: https://example.org/help
+
+# Specify the file that the developer uploads to GitHub Releases.
 release:
   asset: ExampleNotes.pak
+
+# Give the path to the change history in each language. Use Markdown or HTML.
 changelog:
   ru: docs/changes.md
+
+# List the configuration directories for this addon. Use an empty list if there are no directories.
 configs: [ExampleNotes]
+
+# List other addons that can cause problems with this addon.
 conflicts:
   - name: ExampleBook
     severity: warning
     reason: {ru: Повторные уведомления, eng: Duplicate notifications}
+
+# Give optional links for financial support.
 donation:
   - name: Example
     url: https://example.org/support
