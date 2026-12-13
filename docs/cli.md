@@ -35,25 +35,23 @@ Use the same reviewed revision on all computers.
 
 ~~~powershell
 Set-Location 'C:\Development\Allods\registry'
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --only-binary=:all: -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
 python aoa.py status
 ~~~
 
-If activation is unavailable, replace `python` with `.\.venv\Scripts\python.exe` in each command.
+The CLI automatically uses the interpreter in `.venv`. You do not need to activate it.
 
 ### macOS Terminal
 
 ~~~sh
 cd /path/to/registry
 python3.14 -m venv .venv
-source .venv/bin/activate
-python -m pip install --only-binary=:all: -r requirements.txt
-python aoa.py status
+.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
+python3.14 aoa.py status
 ~~~
 
-Replace the example checkout path. To skip activation, use `.venv/bin/python` in each command.
+Replace the example checkout path. Use `python3.14` for `python` if your shell requires it.
 The remaining commands are the same on both systems. Adjust storage paths for each computer.
 
 ## Generate files

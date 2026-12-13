@@ -3,6 +3,9 @@
 import contextlib
 import hashlib
 import io
+import subprocess
+import sys
+import venv
 import tempfile
 import unittest
 from pathlib import Path
@@ -111,3 +114,44 @@ class Handoff(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call("init", "--public-dir", self.pub, *self.history)
         self.assertFalse(self.roots.exists())
+
+
+class Launcher(unittest.TestCase):
+    def test_clean_checkout_instructions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "aoa.py"
+            script.write_bytes((aoa.BASE / "aoa.py").read_bytes())
+            result = subprocess.run(
+                [sys.executable, "-S", str(script), "status"],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("venv .venv", result.stderr)
+            self.assertIn("requirements.txt", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    @unittest.skipUnless(aoa.PYTHON.is_file(), "Requires local project environment")
+    def test_launch_from_empty_environment(self):
+        with tempfile.TemporaryDirectory() as folder:
+            outer = Path(folder) / "empty environment"
+            venv.create(outer, with_pip=False)
+            exe = outer / aoa.PYTHON.relative_to(aoa.ENV)
+            result = subprocess.run(
+                [
+                    str(exe),
+                    str(aoa.BASE / "aoa.py"),
+                    "status",
+                    "--roots",
+                    "empty roots",
+                    "--public-dir",
+                    "empty exchange",
+                ],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("empty exchange", result.stdout)
