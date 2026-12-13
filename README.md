@@ -26,6 +26,7 @@ A reviewer must approve each change.
 | Remove an entry | [Remove an addon](docs/developer.md#remove-an-addon) |
 | Check a field | [Manifest fields](docs/manifest.md) |
 | Configure GitHub | [Operator instructions](docs/operations.md) |
+| Rotate signing keys | [Signing keys and recovery](docs/keys.md) |
 | Check a catalog | [Catalog format](docs/catalog.md) |
 | Report a security problem | [Security policy](SECURITY.md) |
 

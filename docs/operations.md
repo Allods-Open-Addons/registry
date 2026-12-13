@@ -16,30 +16,16 @@
 The app creates branches and pull requests. Do not give it approval rights in branch rules.
 Keep the default workflow token permissions at read access.
 
-## Prepare the signing key
+## Prepare the signing keys
 
-Use a trusted computer and a private directory outside the repository.
-Use a new file name. The command writes the private key once.
-Only the public key goes to the terminal.
-
-~~~powershell
-.\.venv\Scripts\python.exe keygen.py "$HOME/registry-signing.key"
-~~~
-
-1. Keep an encrypted recovery copy of the private key.
-2. Create the GitHub environment `publication`.
-3. Permit deployments only from the branch `main`.
-4. Copy the private file contents to the environment secret `SIGNING_KEY`.
-5. Copy the terminal output to the environment variable `PUBLIC_KEY`.
-6. Supply the public key to the Manager developer through a separate trusted channel.
-
-Each key contains 32 bytes before Base64 encoding.
-Do not use the GitHub App key to sign the catalog.
+Follow the [offline root procedure](keys.md).
+Use a public repository and standard Ubuntu runners only.
+The workflows skip private repositories. Do not enable paid runners or paid storage.
 
 ## Start the registry
 
-1. Check the numeric account IDs in [operators.json](../policies/operators.json).
-2. Add an authorized operator ID for organization repositories before the first integration.
+1. Check that the GitHub App has access only to this repository.
+2. Check the environment restrictions and key fingerprints.
 3. Run the local checks below.
 4. Get an independent review of the first revision.
 5. Make the approved revision the default branch `main` when you have permission to publish.
@@ -58,15 +44,10 @@ Use the [developer instructions](developer.md#check-the-files) to install the to
 .\.venv\Scripts\python.exe registry.py audit
 ~~~
 
-An empty operator list permits only personal repository owners to submit the first request.
-The first requester becomes the registered maintainer.
-Operators can submit requests for all entries.
-Check authorization separately before you change the numeric IDs in `maintainers` or the operator list.
-
 ## Review a request
 
 1. Check the original issue event and the identity of the requester.
-2. Verify the authority of the requester for an organization repository.
+2. For removal, confirm the request with the repository owner or document the moderation decision.
 3. Check the bot identity and the changed paths in the pull request.
 4. Compare `entry.json` with the manifest at `manifestCommit`.
 5. Compare the release tag, commit, asset ID and digest with the GitHub release.
@@ -90,7 +71,7 @@ Follow the [security procedure](../SECURITY.md) for a suspect release.
 
 ## Monitor publication
 
-The workflow runs after a push to `main` and each Tuesday at 04:17 UTC.
+The workflow runs after a push to `main` and each day at 04:17 UTC.
 The scheduled run renews the catalog. It does not search for addon updates.
 Check the expiry date after each publication.
 If publication fails, correct the cause and start a new **Publish catalog** run on `main`.

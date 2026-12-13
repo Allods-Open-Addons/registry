@@ -31,11 +31,11 @@ The registry cannot remove installed files.
 
 ## Respond to a key disclosure
 
-1. Stop publication.
-2. Disable the affected credential.
-3. Examine the workflow logs, branches and releases.
-4. Replace the affected key.
-5. If the signing key changed, distribute the new public key through a trusted Manager update.
-6. Review the last trusted revision and serial before you restart publication.
+1. Stop publication and preserve the logs.
+2. Disable the affected credentials.
+3. Review changes to workflows, dependencies, tags, releases and environment permissions.
+4. Follow the [recovery procedure](docs/keys.md#recover-from-a-disclosure).
+5. Review the last trusted revision and serial before you restart publication.
 
-Do not trust a replacement key from a catalog signed with a compromised key.
+A malicious approved package can have a valid signature. Review the source and the actual release files.
+A compromised signing runner can use all three online credentials. Keep all root keys offline.

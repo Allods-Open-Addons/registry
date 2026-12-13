@@ -7,10 +7,9 @@ Supply the source code for each release.
 Use an [accepted open source license](manifest.md#license).
 Include source files and license notices for the components that you supply.
 
-For a personal repository, the owner must open the first issue.
-For an organization repository, ask a registry operator to submit the request.
-The registry checks the numeric GitHub account ID.
-An author name in the manifest does not give access.
+Anyone with a GitHub account can submit a request.
+Only a registry reviewer can approve a change.
+Each repository supplies one addon. The registry assigns its ID automatically.
 
 ## Prepare the manifest
 
@@ -32,7 +31,7 @@ The maximum manifest size is 64 KiB.
 ## Prepare the package
 
 Use one of these layouts.
-Replace `ExampleAddon` with the exact value of `name`.
+Replace `ExampleAddon` with the value of `installName` or its default, `name`.
 
 ~~~text
 ExampleAddon.pak
@@ -52,7 +51,7 @@ ExampleAddon.zip
 
 The package must use the ZIP format.
 The root element of the descriptor must be `UIAddon`.
-The value of `Name` must agree with the manifest.
+The value of `Name` must agree with the installation name.
 The value of `userAddonInfo/version` must agree with the tag without the initial `v`.
 For example, use `1.0.0` for tag `v1.0.0`.
 
@@ -103,9 +102,8 @@ The issue workflow also checks the repository, license, documents and release as
 5. Publish the release.
 6. Open the [integration form](https://github.com/Allods-Open-Addons/registry/issues/new?template=integration.yml).
 7. Keep the title prefix.
-8. Enter the repository name, for example `example/ExampleAddon`.
-9. Enter the exact release tag, for example `v1.0.0`.
-10. Submit the issue.
+8. Paste the release URL, for example `https://github.com/example/ExampleAddon/releases/tag/v1.0.0`.
+9. Submit the issue.
 
 The registry accepts published prereleases.
 It does not accept drafts or automatic source archives.
@@ -115,7 +113,7 @@ Do not replace the asset after you submit the issue.
 The bot checks the files and opens a pull request.
 The reviewer can ask for corrections.
 The merge closes the issue. The next successful catalog release makes the addon available.
-The addon ID is the lowercase name, for example `exampleaddon`.
+Use the update form for a registered repository. A new integration request cannot update an entry.
 
 ## Update an addon
 
@@ -123,19 +121,19 @@ The addon ID is the lowercase name, for example `exampleaddon`.
 2. Increase the version in the descriptor.
 3. Publish a new release with the new package.
 4. Open the [update form](https://github.com/Allods-Open-Addons/registry/issues/new?template=update.yml).
-5. Enter the addon ID and the new release tag.
+5. Enter the complete URL of the new release.
 6. Submit the issue.
 
-Keep the name unchanged. Use a higher semantic version.
+Keep the installation name unchanged. Use a higher semantic version.
 Use three numbers and an optional prerelease suffix, for example `v1.1.0-beta.2`.
 Do not add build metadata.
 
 ## Change the catalog data
 
 1. Commit the new text, images or links.
-2. Copy the full commit ID.
+2. Copy the full GitHub commit URL.
 3. Open the [metadata form](https://github.com/Allods-Open-Addons/registry/issues/new?template=metadata.yml).
-4. Enter the addon ID and the commit ID.
+4. Enter the commit URL.
 5. Submit the issue.
 
 The registry keeps the previous package.
@@ -144,7 +142,7 @@ Use the update form for changes to the package, license, configuration directori
 ## Remove an addon
 
 1. Open the [removal form](https://github.com/Allods-Open-Addons/registry/issues/new?template=unpublish.yml).
-2. Enter the addon ID.
+2. Enter the repository URL.
 3. Give the reason in one line.
 4. Submit the issue.
 
@@ -160,7 +158,7 @@ Removal does not delete files from a player's computer.
 | Missing digest or invalid size | Check the uploaded asset and its SHA-256 digest. |
 | GitHub license mismatch | Check the license file and the SPDX identifier at the specified commit. |
 | Name or version mismatch | Compare the descriptor with the manifest and the tag. |
-| Not a maintainer | Ask the registered maintainer to submit the issue. |
+| Inactive addon | Contact a reviewer before you submit a new release. |
 
 The workflow starts only when you open an issue.
 Close the incorrect issue. Submit a new issue after you correct the problem.

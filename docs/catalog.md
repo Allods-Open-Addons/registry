@@ -1,14 +1,17 @@
 # Catalog format
 
-Each release uses the tag `catalog-<serial>`.
-The registry supplies one UTF-8 index, one binary signature and one resource file for each visible addon.
-The registry does not copy the addon packages.
+The registry uses [TUF](https://theupdateframework.github.io/specification/latest/).
+Each release has a tag of the form `catalog-<serial>`.
+Use one release for each download session. Retry the entire refresh if publication changes during a download.
 
-| File | Contents |
+| File | Function |
 | --- | --- |
-| `index.json` | Signed catalog data |
-| `index.sig` | Raw Ed25519 signature of the exact index bytes |
-| `resources-<id>.json` | License data, sanitized HTML documents and Base64 PNG images |
+| `N.root.json` | Each numbered root from 1 to the current version |
+| `timestamp.json` | Authenticity and freshness of the snapshot |
+| `snapshot.json` | Version, length and digest of the targets metadata |
+| `targets.json` | Length and SHA-256 digest of the index and each resource file |
+| `index.json` | Catalog entries and revocations |
+| `resources-<id>.json` | License data, sanitized HTML and Base64 PNG images |
 
 ## Index fields
 
@@ -25,36 +28,46 @@ Each entry includes the source repository, numeric account IDs, manifest, manife
 The field `resources` gives the SHA-256 digest of the resource file.
 The field `files` gives the digest of the file inventory in the registry repository.
 The fields `docs` and `images` in the resource file use repository paths as keys.
-Each digest has the prefix `sha256:` and 64 lowercase hexadecimal digits.
+Each registry digest has the prefix `sha256:` and 64 lowercase hexadecimal digits.
+
+
+The registry uses UUIDv5 with the standard URL namespace.
+The input is `https://api.github.com/repositories/<decimal repository ID>`.
+The first integration pull request contains this ID. The merge makes the ID official.
+The same numeric repository ID always gives the same UUID.
+This ID identifies the repository. It gives no permission to publish.
+Check owner changes separately. Never move an existing entry to a different repository ID.
+
+The field `references` gives resolved conflict and replacement IDs.
+The list `incompatible` includes automatic installation conflicts and explicit blocks.
+Check this list before any installation or update. Display warnings separately.
 
 ## Check a downloaded release
 
-1. Get the public key from a trusted source.
-2. Put the index, signature and resource files from one release in `dist`.
-3. Set `$publicKey` to the trusted Base64 public key.
-4. Set `$last` to the highest accepted serial on this computer.
-5. Use zero for the first check.
-6. Run the command in the registry directory.
+1. Put all release files in `dist`.
+2. Get the initial root from an independent trusted copy of the Manager distribution.
+3. Set `$trusted` to the path of that local root file.
+4. Run this command for a first check.
 
 ~~~powershell
-.\.venv\Scripts\python.exe registry.py verify $publicKey --last $last
+.\.venv\Scripts\python.exe registry.py verify $trusted
 ~~~
 
-The command checks the signature, schema number, serial, expiry time and resource digests.
-It does not download packages or save the serial.
+For a later check, add `--last N --previous-digest sha256:HEX` with the last accepted serial and index digest.
+The command checks one release in a temporary TUF directory. It does not save trust state or download packages.
+Never use a root from the unverified download as the initial trust anchor.
 
-## Client requirements
+## Manager requirements
 
-1. Verify the signature before you parse the index.
-2. Reject an unknown schema, an expired index or a lower serial.
-3. Reject different index bytes for an accepted serial.
-4. Verify each resource digest before use.
-5. Save the accepted index and serial together.
-6. Block each revoked digest for all addons.
-7. Download the exact asset at `release.url`.
-8. Compare the file size and SHA-256 digest with `release.size` and `release.digest`.
-9. Stop the installation if a check fails.
-
-Keep scripts disabled in the document viewer.
-Use the approved resource files for display.
-Do not replace missing files with data from the default branch.
+1. Use a TUF client with persistent metadata and an embedded trusted root.
+2. Keep the highest trusted root, timestamp, snapshot and targets versions across restarts.
+3. Reject expired metadata, rollback attempts and changes to an accepted index at the same serial.
+4. Verify the index as a TUF target before use.
+5. Require the catalog serial to match the targets version.
+6. Check the schema, creation time, expiration and revocations.
+7. Check each resource against the approved index before display.
+8. Save the index, digest and serial together.
+9. Download each approved package to a temporary file over HTTPS.
+10. Check the size and SHA-256 digest against the approved entry before installation.
+11. Block revoked digests during installation and recovery.
+12. Stop on a failed check. Keep scripts disabled in the document viewer.

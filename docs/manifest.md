@@ -37,7 +37,7 @@ This rule also applies to each tag, conflict reason and link title.
 | `archived` | Development has stopped. |
 
 Use `replacement` only with `deprecated` or `archived`.
-Enter the name of the other addon.
+Enter the full GitHub repository URL of the replacement addon.
 The status does not indicate approval by the registry.
 
 ## License
@@ -72,7 +72,7 @@ Use HTTPS URLs only for links to external pages.
 | `assets.images.carousel` | List up to 10 additional images in sequence. Maximum size is 5 MiB per image. |
 | `assets.docs.links` | Supply a localized title and an HTTPS URL for each link. |
 | `donation` | Give a service name and an HTTPS URL for each voluntary payment service. |
-| `conflicts` | Give the other addon name and the severity. You can add a localized reason. |
+| `conflicts` | Give the GitHub repository URL of the other addon and the severity. You can add a localized reason. |
 
 Use `warning` for a possible conflict. Use `incompatible` if the manager must prevent installation.
 Do not add categories or dependencies.
@@ -83,3 +83,29 @@ Use the image fields for screenshots.
 Use PNG, JPEG or WebP images without animation. Each image can have up to 12 million pixels.
 The registry checks Git LFS objects and converts the images to PNG.
 The total resource file must not exceed 45 MiB after conversion and encoding.
+## Identity and conflicts
+
+The registry assigns a UUID to each repository. Do not put a UUID in the manifest.
+Use `name` for the catalog. Set `installName` if the directory name differs from the catalog name.
+Two authors can use the same catalog name.
+
+The registry compares installation names, PAK file names and configuration directories without case sensitivity.
+The manager must block simultaneous installation if two entries use the same location.
+You do not need to list these conflicts.
+
+For a known problem with another addon, copy its GitHub repository URL from the registered entry.
+Use the repository home page. Omit the final slash.
+The referenced addon must be active when the registry checks your release.
+The registry resolves the URL to the ID for that repository.
+If the other addon has no entry, describe the problem in the README until registration.
+
+~~~yaml
+conflicts:
+  - repository: https://github.com/example/ExampleBook
+    severity: warning
+    reason:
+      ru: Оба аддона показывают одно и то же уведомление
+~~~
+
+Use `incompatible` if both addons cannot operate together.
+The registry applies the installation block in both directions.
