@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
+  "title": "Allods Open Addons manifest 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^https://[^\\s]+$"
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+    },
+    "status": {
+      "enum": [
+        "experimental",
+        "alpha",
+        "beta",
+        "stable",
+        "maintenance",
+        "deprecated",
+        "archived"
+      ]
+    },
+    "replacement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "github": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 39,
+            "pattern": "^[a-zA-Z0-9-]+$"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "MIT",
+            "Apache-2.0",
+            "BSD-2-Clause",
+            "BSD-3-Clause",
+            "MPL-2.0",
+            "GPL-2.0-only",
+            "GPL-3.0-only"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "id",
+        "file"
+      ]
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "short": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ru": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "eng": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "ru"
+          ]
+        },
+        "full": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ru": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\.(md|html)$"
+            },
+            "eng": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\.(md|html)$"
+            }
+          },
+          "required": [
+            "ru"
+          ]
+        }
+      },
+      "required": [
+        "short"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ru": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[^#\\r\\n]+$"
+          },
+          "eng": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[^#\\r\\n]+$"
+          }
+        },
+        "required": [
+          "ru"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 15,
+      "uniqueItems": true
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "main": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\.(png|jpg|jpeg|webp)$"
+            },
+            "icon": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\.(png|jpg|jpeg|webp)$"
+            },
+            "carousel": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\.(png|jpg|jpeg|webp)$"
+              },
+              "minItems": 0,
+              "maxItems": 10,
+              "uniqueItems": true
+            }
+          },
+          "required": []
+        },
+        "docs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "readme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\.(md|html)$"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "ru": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 90
+                      },
+                      "eng": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 90
+                      }
+                    },
+                    "required": [
+                      "ru"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^https://[^\\s]+$"
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 10,
+              "uniqueItems": true
+            }
+          },
+          "required": []
+        }
+      },
+      "required": []
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*\\.(pak|zip)$"
+        }
+      },
+      "required": [
+        "asset"
+      ]
+    },
+    "changelog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ru": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\.(md|html)$"
+        },
+        "eng": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\.(md|html)$"
+        }
+      },
+      "required": [
+        "ru"
+      ]
+    },
+    "configs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+      },
+      "minItems": 0,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+          },
+          "severity": {
+            "enum": [
+              "warning",
+              "incompatible"
+            ]
+          },
+          "reason": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ru": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 250
+              },
+              "eng": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 250
+              }
+            },
+            "required": [
+              "ru"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "severity"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 50,
+      "uniqueItems": true
+    },
+    "donation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^https://[^\\s]+$"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 5,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "status",
+    "authors",
+    "license",
+    "description",
+    "tags",
+    "release",
+    "configs"
+  ],
+  "if": {
+    "required": [
+      "replacement"
+    ]
+  },
+  "then": {
+    "properties": {
+      "status": {
+        "enum": [
+          "deprecated",
+          "archived"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json
+schema:
+  version: "1.0.0"
+name: ExampleNotes
+status: beta
+authors:
+  - name: Example Author
+    github: example
+license:
+  id: MIT
+  file: LICENSE
+description:
+  short:
+    ru: Заметки об игроках
+    eng: Notes about players
+  full:
+    ru: docs/ru.html
+    eng: docs/en.md
+tags:
+  - {ru: заметки, eng: notes}
+  - {ru: игроки, eng: players}
+assets:
+  images:
+    main: media/cover.png
+    icon: media/icon.png
+    carousel: [media/first.png, media/second.png]
+  docs:
+    readme: README.md
+    links:
+      - title: {ru: Справка, eng: Help}
+        url: https://example.org/help
+release:
+  asset: ExampleNotes.pak
+changelog:
+  ru: docs/changes.md
+configs: [ExampleNotes]
+conflicts:
+  - name: ExampleBook
+    severity: warning
+    reason: {ru: Повторные уведомления, eng: Duplicate notifications}
+donation:
+  - name: Example
+    url: https://example.org/support
