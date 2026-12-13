@@ -217,6 +217,27 @@ def rotate(folder, pin, replacements):
     describe(md)
 
 
+def sign_file(file, private, expected=None):
+    md = Metadata.from_file(str(file))
+    check(isinstance(md.signed, Root), "Only sign root documents")
+    policy(md, md.signed.version)
+    check(not md.signed.is_expired(), "Expired root")
+    if expected is not None:
+        check(
+            hashlib.sha256(md.signed_bytes).hexdigest() == expected,
+            "Signed content changed",
+        )
+    key = signer(private.read_bytes())
+    check(
+        key.public_key.keyid not in md.signatures,
+        "Key already signed this document",
+    )
+    md.sign(key, append=True)
+    with tempfile.NamedTemporaryFile(dir=file.parent, delete=False) as tmp:
+        tmp.write(md.to_bytes())
+    os.replace(tmp.name, file)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -264,19 +285,7 @@ def main():
     elif a.cmd == "rotate":
         rotate(a.folder, a.pin, a.replace or [])
     elif a.cmd == "sign":
-        md = Metadata.from_file(str(a.file))
-        check(isinstance(md.signed, Root), "Only sign root documents")
-        policy(md, md.signed.version)
-        check(not md.signed.is_expired(), "Expired root")
-        key = signer(a.key.read_bytes())
-        check(
-            key.public_key.keyid not in md.signatures,
-            "Key already signed this document",
-        )
-        md.sign(key, append=True)
-        with tempfile.NamedTemporaryFile(dir=a.file.parent, delete=False) as tmp:
-            tmp.write(md.to_bytes())
-        os.replace(tmp.name, a.file)
+        sign_file(a.file, a.key)
     else:
         latest, _ = chain(a.folder, a.pin)
         print("Verified root", latest.signed.version, "expires", latest.signed.expires)
