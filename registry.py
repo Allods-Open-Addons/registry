@@ -110,12 +110,7 @@ def references(m, current, own):
         )
         return key
 
-    result = {
-        "conflicts": [
-            dict(id=resolve(c["repository"]), severity=c["severity"])
-            for c in m.get("conflicts", [])
-        ]
-    }
+    result = {}
     if m.get("replacement"):
         result["replacement"] = resolve(m["replacement"])
     return result
@@ -161,13 +156,6 @@ def entries(root):
         result[id] = e
     for key, entry in result.items():
         links = entry["references"]
-        for ref in links["conflicts"]:
-            check(
-                ref["id"] in result
-                and ref["id"] != key
-                and ref["severity"] in {"warning", "incompatible"},
-                "Invalid conflict",
-            )
         if "replacement" in links:
             check(
                 links["replacement"] in result and links["replacement"] != key,
@@ -225,7 +213,7 @@ def prepare(issue, root=ROOT, factory=Source):
             "Installation name changed",
         )
     if kind == "Metadata":
-        for field in ["name", "release", "configs", "license", "conflicts"]:
+        for field in ["name", "release", "configs", "license"]:
             check(
                 m.get(field) == old["manifest"].get(field),
                 "Use an update for package changes",
@@ -301,25 +289,17 @@ def catalog(root, revision, serial):
     for e in visible:
         m = e["manifest"]
         install = m.get("installName", m["name"])
-        for path in [
-            "addons/" + install,
-            "addons/" + m["release"]["asset"],
-            *["configs/" + x for x in m["configs"]],
-        ]:
-            if path.endswith(".zip") and path.startswith("addons/"):
-                continue
+        paths = [install]
+        if m["release"]["asset"].endswith(".pak"):
+            paths.append(m["release"]["asset"])
+        for path in paths:
             groups.setdefault(path.casefold(), set()).add(e["id"])
-    blocked_pairs = {e["id"]: set() for e in visible}
+    collisions = {e["id"]: set() for e in visible}
+    for group in groups.values():
+        for key in group:
+            collisions[key].update(group - {key})
     for e in visible:
-        for c in e["references"]["conflicts"]:
-            if c["severity"] == "incompatible" and c["id"] in blocked_pairs:
-                blocked_pairs[e["id"]].add(c["id"])
-                blocked_pairs[c["id"]].add(e["id"])
-    for e in visible:
-        e["incompatible"] = sorted(
-            blocked_pairs[e["id"]].union(*(g for g in groups.values() if e["id"] in g))
-            - {e["id"]}
-        )
+        e["incompatible"] = sorted(collisions[e["id"]])
     now = utc()
     return dict(
         schema=1,

@@ -38,9 +38,9 @@ The same numeric repository ID always gives the same UUID.
 This ID identifies the repository. It gives no permission to publish.
 Check owner changes separately. Never move an existing entry to a different repository ID.
 
-The field `references` gives resolved conflict and replacement IDs.
-The list `incompatible` includes automatic installation conflicts and explicit blocks.
-Check this list before any installation or update. Display warnings separately.
+The references object can contain a replacement ID.
+The incompatible list contains IDs with the same installation directory or PAK file.
+Check the list and the actual game directory before each installation or update.
 
 ## Check a downloaded release
 

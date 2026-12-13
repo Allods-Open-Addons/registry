@@ -591,98 +591,6 @@
         ]
       ]
     },
-    "conflicts": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "severity": {
-            "enum": [
-              "warning",
-              "incompatible"
-            ],
-            "description": "Use warning if the player can continue. Use incompatible if the manager must stop the installation.",
-            "examples": [
-              "warning"
-            ]
-          },
-          "reason": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "ru": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 250,
-                "description": "Required Russian value.",
-                "examples": [
-                  "Повторные уведомления"
-                ]
-              },
-              "eng": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 250,
-                "description": "Optional English value. If you omit this field, the manager uses the Russian value.",
-                "examples": [
-                  "Duplicate notifications"
-                ]
-              }
-            },
-            "required": [
-              "ru"
-            ],
-            "description": "Tell the player what can occur if both addons are present.",
-            "examples": [
-              {
-                "ru": "Повторные уведомления",
-                "eng": "Duplicate notifications"
-              }
-            ]
-          },
-          "repository": {
-            "type": "string",
-            "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
-            "description": "Copy the GitHub repository URL of the other registered addon.",
-            "examples": [
-              "https://github.com/example/ExampleBook"
-            ]
-          }
-        },
-        "required": [
-          "repository",
-          "severity"
-        ],
-        "description": "Describe one conflict.",
-        "examples": [
-          {
-            "repository": "https://github.com/example/ExampleBook",
-            "severity": "warning",
-            "reason": {
-              "ru": "Повторные уведомления",
-              "eng": "Duplicate notifications"
-            }
-          }
-        ]
-      },
-      "minItems": 0,
-      "maxItems": 50,
-      "uniqueItems": true,
-      "description": "List other addons that can cause problems with this addon.",
-      "examples": [
-        [
-          {
-            "repository": "https://github.com/example/ExampleBook",
-            "severity": "warning",
-            "reason": {
-              "ru": "Повторные уведомления",
-              "eng": "Duplicate notifications"
-            }
-          }
-        ]
-      ]
-    },
     "donation": {
       "type": "array",
       "items": {
@@ -837,16 +745,6 @@
       },
       "configs": [
         "ExampleNotes"
-      ],
-      "conflicts": [
-        {
-          "repository": "https://github.com/example/ExampleBook",
-          "severity": "warning",
-          "reason": {
-            "ru": "Повторные уведомления",
-            "eng": "Duplicate notifications"
-          }
-        }
       ],
       "donation": [
         {

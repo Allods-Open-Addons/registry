@@ -22,7 +22,7 @@ It does not download a schema from the manifest.
 
 Use `ru` for Russian text or paths. Add `eng` for English.
 Each localized object must contain `ru`.
-This rule also applies to each tag, conflict reason and link title.
+This rule also applies to each tag and link title.
 
 ## Development status
 
@@ -72,9 +72,7 @@ Use HTTPS URLs only for links to external pages.
 | `assets.images.carousel` | List up to 10 additional images in sequence. Maximum size is 5 MiB per image. |
 | `assets.docs.links` | Supply a localized title and an HTTPS URL for each link. |
 | `donation` | Give a service name and an HTTPS URL for each voluntary payment service. |
-| `conflicts` | Give the GitHub repository URL of the other addon and the severity. You can add a localized reason. |
 
-Use `warning` for a possible conflict. Use `incompatible` if the manager must prevent installation.
 Do not add categories or dependencies.
 
 Use UTF-8 for documents. The maximum size is 512 KiB per document.
@@ -89,23 +87,6 @@ The registry assigns a UUID to each repository. Do not put a UUID in the manifes
 Use `name` for the catalog. Set `installName` if the directory name differs from the catalog name.
 Two authors can use the same catalog name.
 
-The registry compares installation names, PAK file names and configuration directories without case sensitivity.
-The manager must block simultaneous installation if two entries use the same location.
-You do not need to list these conflicts.
-
-For a known problem with another addon, copy its GitHub repository URL from the registered entry.
-Use the repository home page. Omit the final slash.
-The referenced addon must be active when the registry checks your release.
-The registry resolves the URL to the ID for that repository.
-If the other addon has no entry, describe the problem in the README until registration.
-
-~~~yaml
-conflicts:
-  - repository: https://github.com/example/ExampleBook
-    severity: warning
-    reason:
-      ru: Оба аддона показывают одно и то же уведомление
-~~~
-
-Use `incompatible` if both addons cannot operate together.
-The registry applies the installation block in both directions.
+The registry compares installation names and PAK file names without case sensitivity.
+The manager must block simultaneous installation if two addons use the same directory or PAK file.
+Shared configuration directories do not block installation. Do not declare conflicts in the manifest.

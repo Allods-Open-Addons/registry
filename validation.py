@@ -125,7 +125,6 @@ def validate(m):
         unique(words)
         check(all(t == t.lower() for t in words), "Use lowercase tags")
     path_ok(m.get("installName", m["name"]))
-    unique([c["repository"] for c in m.get("conflicts", [])])
     unique(m["configs"])
     for p in m["configs"] + [m["license"]["file"], m["release"]["asset"]]:
         path_ok(p)

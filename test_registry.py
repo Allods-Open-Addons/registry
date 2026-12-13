@@ -352,12 +352,6 @@ class Tests(unittest.TestCase):
                 super().__init__(repo, ref)
                 self.info["id"] = 43
                 m = json.loads(EXAMPLE.read_bytes())
-                m["conflicts"] = [
-                    {
-                        "repository": "https://github.com/example/ExampleAddon",
-                        "severity": "warning",
-                    }
-                ]
                 self.files["addon-manifest.json"] = json.dumps(m).encode()
 
         data = issue()
@@ -368,7 +362,6 @@ class Tests(unittest.TestCase):
         items = {e["id"]: e for e in catalog(self.root, "a" * 64, 1)["addons"]}
         a, b = addon_id(42), addon_id(43)
         self.assertNotEqual(a, b)
-        self.assertEqual(items[b]["references"]["conflicts"][0]["id"], a)
         self.assertEqual(items[b]["incompatible"], [a])
         self.assertEqual(items[a]["incompatible"], [b])
 
@@ -410,7 +403,7 @@ class Tests(unittest.TestCase):
         publish(self.root, self.root / "dist", "c" * 64, 7, pin, env)
         self.assertEqual(verify(self.root / "dist", root.read_bytes())["serial"], 7)
 
-    def test_config_collision(self):
+    def test_shared_config_does_not_block_installation(self):
         self.run_issue()
         data = issue()
         data["body"] = data["body"].replace("example/ExampleAddon", "other/Second")
@@ -433,4 +426,26 @@ class Tests(unittest.TestCase):
         entries_by_id = {
             item["id"]: item for item in catalog(self.root, "b" * 64, 1)["addons"]
         }
-        self.assertEqual(entries_by_id[addon_id(42)]["incompatible"], [addon_id(44)])
+        self.assertEqual(entries_by_id[addon_id(42)]["incompatible"], [])
+
+    def test_package_install_paths(self):
+        def item(key, name, asset):
+            return dict(
+                id=key,
+                enabled=True,
+                manifest=dict(name=name, release=dict(asset=asset)),
+                release=dict(digest="example"),
+            )
+
+        rows = {
+            "a": item("a", "Alpha", "Shared.pak"),
+            "b": item("b", "Beta", "shared.pak"),
+            "c": item("c", "alpha", "common.zip"),
+            "d": item("d", "Delta", "common.zip"),
+        }
+        with patch("registry.entries", return_value=rows):
+            index = catalog(self.root, "c" * 64, 1)
+        self.assertEqual(
+            {e["id"]: e["incompatible"] for e in index["addons"]},
+            {"a": ["b", "c"], "b": ["a"], "c": ["a"], "d": []},
+        )

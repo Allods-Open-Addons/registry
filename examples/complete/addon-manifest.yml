@@ -57,12 +57,6 @@ changelog:
 # List the configuration directories for this addon. Use an empty list if there are no directories.
 configs: [ExampleNotes]
 
-# List other addons that can cause problems with this addon.
-conflicts:
-  - repository: https://github.com/example/ExampleBook
-    severity: warning
-    reason: {ru: Повторные уведомления, eng: Duplicate notifications}
-
 # Give optional links for financial support.
 donation:
   - name: Example

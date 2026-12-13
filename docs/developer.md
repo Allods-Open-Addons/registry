@@ -137,7 +137,7 @@ Do not add build metadata.
 5. Submit the issue.
 
 The registry keeps the previous package.
-Use the update form for changes to the package, license, configuration directories or conflicts.
+Use the update form for changes to the package, license or configuration directories.
 
 ## Remove an addon
 
