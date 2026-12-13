@@ -16,7 +16,19 @@ All online metadata expires at or before the root expiration.
 A publication job has access to all online keys. They share one security boundary.
 Use separate credentials for Manager updates. Never use registry keys to sign Manager executables.
 
-## Create the initial root
+## Signature algorithm
+
+Ed25519 authenticates public metadata. It does not encrypt files.
+Ed25519 does not provide post-quantum protection.
+Two signatures from three Ed25519 keys do not change this property.
+The current registry policy accepts only Ed25519.
+
+[NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) specifies ML-DSA for post-quantum signatures.
+A future migration requires compatible signers, client verifiers and a reviewed trust transition.
+Deploy support to clients before a change of algorithm. Test clients with older trusted roots.
+Do not use the key rotation command to change the algorithm.
+
+## Generate three offline root pairs
 
 Use a reviewed checkout and the [local tools](developer.md#check-the-files).
 Use an isolated computer for offline operations. Install the dependencies before disconnection.
@@ -24,18 +36,76 @@ Keep each root private key under separate control.
 Use encrypted storage with access limited to its custodian.
 The key file contains unencrypted Base64 data. Base64 gives no protection.
 
-1. Run the next command separately for each key with a different private file path.
-2. Keep an encrypted recovery copy of each key in a separate secure location.
-3. Give only the public output to the coordinator.
+The examples use PowerShell from the registry checkout.
+Replace the example paths with existing private directories on encrypted storage.
+Set the interpreter path in each session.
 
 ~~~powershell
 $py = '.\.venv\Scripts\python.exe'
-& $py keygen.py $privateFile
 ~~~
 
-The command refuses an existing file or a path in the checkout.
-Use the three public root values for `$r1`, `$r2` and `$r3`.
-Use the public targets, snapshot and timestamp values for `$t`, `$s` and `$ts`, in that order.
+Each command below creates one private file and prints the matching public key.
+Run each command separately on the corresponding custodian's offline computer.
+Do not mount all three devices on one computer.
+
+~~~powershell
+# Custodian A
+& $py keygen.py 'E:\AOA\root-a.key'
+
+# Custodian B
+& $py keygen.py 'F:\AOA\root-b.key'
+
+# Custodian C
+& $py keygen.py 'G:\AOA\root-c.key'
+~~~
+
+1. Stop if a command fails. The tool refuses an existing file or a path in this checkout.
+2. Keep an encrypted recovery copy of each private key in a separate secure location.
+3. Record the role, generation date and public value.
+4. Give only the public output to the coordinator through an authenticated channel.
+5. Test the recovery copy on an isolated computer.
+
+### Recover a public key
+
+The public key is a function of the private key. Do not create a second pair to recover it.
+Use the same command for any of the six private files.
+
+~~~powershell
+& $py keygen.py --public-only 'E:\AOA\root-a.key'
+~~~
+
+Compare the output with the recorded public value. This command leaves the file unchanged.
+The tool prints the 32 public bytes in Base64. TUF stores the same bytes as hexadecimal text.
+Private files also contain Base64 strings. Never use a private file value as a public argument.
+Never paste a private value into a terminal command, issue, commit, log or chat.
+
+## Generate the three online pairs
+
+Use a separate trusted administration computer. Keep root private files offline.
+Use a different private file for each online role.
+
+~~~powershell
+$t = & $py keygen.py 'H:\AOA\targets.key'
+$s = & $py keygen.py 'H:\AOA\snapshot.key'
+$ts = & $py keygen.py 'H:\AOA\timestamp.key'
+~~~
+
+The three variables contain public values. Transfer these values to the coordinator.
+Only the online private file contents go to the publication environment secrets.
+
+## Create the initial root
+
+On the coordinator computer, collect the six authenticated public outputs.
+Use the public values in the exact order below. The command arguments are public.
+
+~~~powershell
+$r1 = Read-Host 'Public root A'
+$r2 = Read-Host 'Public root B'
+$r3 = Read-Host 'Public root C'
+$t = Read-Host 'Public targets'
+$s = Read-Host 'Public snapshot'
+$ts = Read-Host 'Public timestamp'
+~~~
 
 1. Create the initial document on the coordinator computer.
 2. Check the version, expiration, thresholds and six key values against the independent records.
@@ -44,7 +114,12 @@ Use the public targets, snapshot and timestamp values for `$t`, `$s` and `$ts`, 
 ~~~powershell
 New-Item -ItemType Directory -Path roots
 & $py trust.py create 1 roots/1.root.json $r1 $r2 $r3 $t $s $ts
+& $py trust.py show roots/1.root.json
 ~~~
+
+The `show` command displays public keys and the SHA-256 digest of the signed content.
+It does not verify signatures. This digest stays constant as custodians add signatures.
+The fingerprint of the complete file changes after each signature.
 
 Each custodian must compare the public document with the approved values before signing.
 Pass the document from one custodian to the next. Keep all previous signatures.
@@ -52,7 +127,9 @@ Run the next command once on each of two separate offline computers.
 Use the local path of the public document and the local private key path.
 
 ~~~powershell
-& $py trust.py sign roots/1.root.json $privateFile
+# Example for custodian A. Custodian B uses the signed file and the B key.
+& $py trust.py show roots/1.root.json
+& $py trust.py sign roots/1.root.json 'E:\AOA\root-a.key'
 ~~~
 
 1. Calculate the SHA-256 fingerprint of the final signed bytes.
@@ -84,33 +161,106 @@ The publisher rejects a different initial root, a different current root or an i
 
 ## Rotate keys
 
-Check root expiration each month. Start renewal at least 60 days before expiration.
-Use this procedure for expiration renewal and for each online or offline key change.
+A private key and its public key form a pair. Rotate both together.
+A new private file alone cannot authorize a signer.
+The next signed root authorizes the new public key and removes the previous authorization.
+Changing a storage password or restoring a copy of the same private key does not rotate the pair.
 
-1. Pause the publication workflow.
-2. Check the complete existing chain with the original trusted fingerprint.
-3. Create fresh keys for the roles that must change.
-4. Increase the root version by exactly one.
-5. Create the new document with all six approved public values.
-6. Compare the proposed fields and key values with the approved change.
-7. Collect signatures from at least two current root keys and two proposed root keys.
-8. Keep one signature for each distinct key. An unchanged key can count for both groups.
-9. Check the complete chain with the original fingerprint.
+Check root expiration each month. Start renewal at least 60 days before expiration.
+Pause publication before a change. Work on a reviewed copy of the public root history.
+Load the original fingerprint from the independent trusted record.
 
 ~~~powershell
-& $py trust.py create 2 roots/2.root.json $r1 $r2 $r3 $t $s $ts
-# Each required custodian runs the next command on a separate offline computer.
-& $py trust.py sign roots/2.root.json $privateFile
+$pin = Read-Host 'Trusted ROOT_PIN'
 & $py trust.py check roots $pin
+~~~
+
+Stop if verification fails. The commands below require a valid current root.
+The examples start from version 1. Select one procedure for each change.
+The tool creates the next numbered file and keeps the previous files unchanged.
+The folder must contain only approved root versions before you start.
+
+### Replace an online pair
+
+1. Generate the new private file on the administration computer.
+2. Send only the public output to the coordinator.
+
+~~~powershell
+& $py keygen.py 'H:\AOA\targets-v2.key'
+~~~
+
+On the coordinator computer, replace the public key for the selected role.
+
+~~~powershell
+$newTargets = Read-Host 'New public targets key'
+& $py trust.py rotate roots $pin --replace targets $newTargets
+~~~
+
+Use `snapshot` or `timestamp` for the other roles.
+Repeat `--replace ROLE PUBLIC` in one command to replace multiple keys.
+The command rejects previously used public keys and duplicate roles.
+Complete the [approval procedure](#approve-and-activate-the-new-root) before you use the new private file.
+
+### Replace a root pair
+
+For example, retire A and keep B and C.
+
+1. Generate a fresh private file on the new custodian's offline computer.
+2. Transfer only the new public output to the coordinator.
+
+~~~powershell
+& $py keygen.py 'E:\AOA\root-a-v2.key'
+~~~
+
+On the coordinator computer, replace the public value in slot A.
+
+~~~powershell
+$newA = Read-Host 'New public root A'
+& $py trust.py rotate roots $pin --replace root-a $newA
+~~~
+
+The root slot names are `root-a`, `root-b` and `root-c`.
+B and C can approve this transition. Both belong to both sets of keys.
+For replacement of all three keys, get two old signatures and two new signatures.
+Do not sign with a key that you suspect is compromised.
+Keep root private keys out of GitHub, including the new key.
+
+### Renew expiration without a key change
+
+~~~powershell
+& $py trust.py rotate roots $pin --renew
+~~~
+
+This command keeps all six keys. Follow the same approval procedure.
+
+### Approve and activate the new root
+
+1. Check the next version, expiration, policy and all six public values.
+2. Compare the signed content digest through a separate authenticated channel.
+3. Give the document to the first authorized custodian.
+4. Pass each signed copy to the next custodian. Do not sign separate copies.
+5. Collect at least two signatures from each root set. Count an unchanged signer in both sets.
+6. Verify the complete chain with the original fingerprint.
+
+~~~powershell
+# Each custodian checks the content before signing. Example for B.
+& $py trust.py show roots/2.root.json
+& $py trust.py sign roots/2.root.json 'F:\AOA\root-b.key'
+# C checks the copy from B and signs it on a separate computer.
+& $py trust.py show roots/2.root.json
+& $py trust.py sign roots/2.root.json 'G:\AOA\root-c.key'
+# The coordinator checks the final file.
+& $py trust.py check roots $pin
+if ($LASTEXITCODE -ne 0) { throw 'Root verification failed' }
 $current = (Get-FileHash roots/2.root.json -Algorithm SHA256).Hash.ToLowerInvariant()
 ~~~
 
 1. Merge the reviewed public root through a protected pull request.
-2. Replace the affected online credentials and update `CURRENT_ROOT_PIN`.
+2. Set each changed online secret to the new private file contents. Set `CURRENT_ROOT_PIN` to `$current`.
 3. Keep `ROOT_PIN` unchanged.
 4. Enable publication and start a new run.
 5. Check the new release from the old trusted root and a client with previous metadata.
-6. Confirm that the replaced key cannot sign new metadata for the new root.
+6. Check that the new root excludes the retired public keys.
 7. Retire obsolete private keys after verification. Keep every public root file.
 
 Do not reuse a signed version. Do not remove intermediate roots.

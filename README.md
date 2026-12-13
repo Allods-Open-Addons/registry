@@ -26,7 +26,9 @@ A reviewer must approve each change.
 | Remove an entry | [Remove an addon](docs/developer.md#remove-an-addon) |
 | Check a field | [Manifest fields](docs/manifest.md) |
 | Configure GitHub | [Operator instructions](docs/operations.md) |
-| Rotate signing keys | [Signing keys and recovery](docs/keys.md) |
+| Generate offline keys | [Three root pairs](docs/keys.md#generate-three-offline-root-pairs) |
+| Get a public key again | [Public key recovery](docs/keys.md#recover-a-public-key) |
+| Rotate private and public keys | [Key rotation](docs/keys.md#rotate-keys) |
 | Check a catalog | [Catalog format](docs/catalog.md) |
 | Report a security problem | [Security policy](SECURITY.md) |
 
