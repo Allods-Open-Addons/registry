@@ -57,7 +57,7 @@ def read_public(folder, role):
     data = json.loads(file.read_bytes())
     check(
         isinstance(data, dict) and data == exchange(role, data.get("public", "")),
-        f"Wrong or invalid public file {file}",
+        f"Wrong role or invalid public key in {file}",
     )
     return data["public"]
 
@@ -69,8 +69,11 @@ def generate(args):
     check(
         private.is_dir(), "Select an existing private directory on an encrypted device."
     )
-    check(not private.is_relative_to(BASE), "Keep private files outside the checkout.")
-    check(private != public, "Use separate directories for private and public files.")
+    check(not private.is_relative_to(BASE), "Keep private keys outside the checkout.")
+    check(
+        private != public,
+        "Use separate directories for private keys (.key) and public keys (.pub).",
+    )
     public.mkdir(parents=True, exist_ok=True)
     for role in roles:
         key = private / f"{role}.key"
@@ -80,7 +83,7 @@ def generate(args):
         else:
             check(
                 not key.exists(),
-                f"{key} exists. Use public to recover the public file.",
+                f"{key} exists. Use the public command to export the matching public key.",
             )
         check(not pub.exists(), f"{pub} exists. Choose a different --public-dir.")
     for role in roles:
@@ -92,13 +95,13 @@ def generate(args):
             json.dump(data, out, indent=2)
         print(f"{role}   {data['keyid']}")
         print(
-            "  Private:",
+            "  Private key (.key):",
             key,
             "(keep offline)"
             if role.startswith("root-")
             else f"(publication secret {role.upper()}_KEY)",
         )
-        print("  Public: ", pub, "(give this file to the coordinator)")
+        print("  Public key (.pub):", pub, "(give this file to the coordinator)")
 
 
 def versions(folder):
@@ -107,7 +110,7 @@ def versions(folder):
 
 def inspect_root(folder):
     files = versions(folder)
-    check(files, "No root yet. Collect all six public files and run init.")
+    check(files, "No root yet. Collect all six public keys (.pub) and run init.")
     file = files[-1]
     md = Metadata.from_file(str(file))
     check(
@@ -148,18 +151,20 @@ def status(args):
         inspect_root(args.roots)
         print("Use verify to check the chain against a trusted fingerprint.")
         return
-    print("Public files:", args.public_dir)
+    print("Public keys (.pub) in", args.public_dir)
     missing = []
     for role in trust.SLOTS:
         if (args.public_dir / f"{role}.pub").is_file():
             print(
-                f"  {role:10} {trust.public_key(read_public(args.public_dir, role)).keyid}"
+                f"  {role + '.pub':16} {trust.public_key(read_public(args.public_dir, role)).keyid}"
             )
         else:
             missing.append(role)
-            print(f"  {role:10} missing")
+            print(f"  {role + '.pub':16} missing")
     print(
-        "Next: collect missing .pub files." if missing else "Next: python aoa.py init"
+        "Place the missing public keys here. Keep private keys (.key) outside the repository.\nFor a new key pair, run: python aoa.py generate --help"
+        if missing
+        else "Next: python aoa.py init"
     )
 
 
@@ -173,15 +178,15 @@ def run(argv=None):
         "--public-dir",
         type=Path,
         default=PUBLIC,
-        help="Public exchange files (default: work/public)",
+        help="Directory for public keys (.pub). Default: work/public",
     )
     roots = argparse.ArgumentParser(add_help=False)
     roots.add_argument(
         "--roots", type=Path, default=ROOTS, help="Public root history (default: roots)"
     )
     for cmd, help_text in [
-        ("generate", "Create private and public files"),
-        ("public", "Recover public files from private files"),
+        ("generate", "Generate a signing key pair (.key and .pub)"),
+        ("public", "Export the public key (.pub) from an existing private key (.key)"),
     ]:
         p = sub.add_parser(cmd, parents=[defaults], help=help_text)
         p.add_argument(
@@ -189,16 +194,21 @@ def run(argv=None):
             choices=(*trust.SLOTS, "online"),
             help="online selects targets, snapshot and timestamp",
         )
-        p.add_argument("--private-dir", type=Path, required=True)
+        p.add_argument(
+            "--private-dir",
+            type=Path,
+            required=True,
+            help="Directory for private signing keys (.key) outside the repository",
+        )
     sub.add_parser(
         "status",
         parents=[defaults, roots],
-        help="List missing files or show the latest root",
+        help="List missing public keys or show the latest root",
     )
     sub.add_parser(
         "init",
         parents=[defaults, roots],
-        help="Combine six public files into unsigned 1.root.json",
+        help="Combine six public keys into unsigned 1.root.json",
     )
     p = sub.add_parser("sign", parents=[roots], help="Add one offline root signature")
     p.add_argument("key", type=Path, help="Path to the private root file")

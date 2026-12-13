@@ -47,7 +47,7 @@ Set the interpreter path in each session.
 $py = '.\.venv\Scripts\python.exe'
 ~~~
 
-Each command below creates one private file and prints the matching public key.
+Each command below creates one private key file and prints the matching public key.
 Run each command separately on the corresponding custodian's offline computer.
 Do not mount all three devices on one computer.
 
@@ -71,7 +71,7 @@ Do not mount all three devices on one computer.
 ### Recover a public key
 
 The public key is a function of the private key. Do not create a second pair to recover it.
-Use the same command for any of the six private files.
+Use the same command for any of the six private key files.
 
 ~~~powershell
 & $py keygen.py --public-only 'E:\AOA\root-a.key'
@@ -79,13 +79,13 @@ Use the same command for any of the six private files.
 
 Compare the output with the recorded public value. This command leaves the file unchanged.
 The tool prints the 32 public bytes in Base64. TUF stores the same bytes as hexadecimal text.
-Private files also contain Base64 strings. Never use a private file value as a public argument.
+Private keys also use Base64 encoding. Never use a private key file value as a public argument.
 Never paste a private value into a terminal command, issue, commit, log or chat.
 
 ## Generate the three online pairs
 
-Use a separate trusted administration computer. Keep root private files offline.
-Use a different private file for each online role.
+Use a separate trusted administration computer. Keep root private key files offline.
+Use a different private key file for each online role.
 
 ~~~powershell
 $t = & $py keygen.py 'H:\AOA\targets.key'
@@ -94,7 +94,7 @@ $ts = & $py keygen.py 'H:\AOA\timestamp.key'
 ~~~
 
 The three variables contain public values. Transfer these values to the coordinator.
-Only the online private file contents go to the publication environment secrets.
+Only the online private key file contents go to the publication environment secrets.
 
 ## Create the initial root
 
@@ -154,7 +154,7 @@ Do not change whitespace or append a newline. Keep each root version permanently
 2. Permit only the protected branch `main`.
 3. Set the environment variable `ROOT_PIN` to the approved fingerprint of version 1.
 4. Set `CURRENT_ROOT_PIN` to the approved fingerprint of the newest signed root.
-5. Set the environment secrets `TARGETS_KEY`, `SNAPSHOT_KEY` and `TIMESTAMP_KEY` to the respective private file contents.
+5. Set the environment secrets `TARGETS_KEY`, `SNAPSHOT_KEY` and `TIMESTAMP_KEY` to the respective private key file contents.
 6. Limit changes to the environment and workflow files to trusted reviewers.
 7. Verify the [published catalog](catalog.md) on a separate computer.
 
@@ -165,7 +165,7 @@ The publisher rejects a different initial root, a different current root or an i
 ## Rotate keys
 
 A private key and its public key form a pair. Rotate both together.
-A new private file alone cannot authorize a signer.
+A new private key file alone cannot authorize a signer.
 The next signed root authorizes the new public key and removes the previous authorization.
 Changing a storage password or restoring a copy of the same private key does not rotate the pair.
 
@@ -185,7 +185,7 @@ The folder must contain only approved root versions before you start.
 
 ### Replace an online pair
 
-1. Generate the new private file on the administration computer.
+1. Generate the new private key file on the administration computer.
 2. Send only the public output to the coordinator.
 
 ~~~powershell
@@ -202,13 +202,13 @@ $newTargets = Read-Host 'New public targets key'
 Use `snapshot` or `timestamp` for the other roles.
 Repeat `--replace ROLE PUBLIC` in one command to replace multiple keys.
 The command rejects previously used public keys and duplicate roles.
-Complete the [approval procedure](#approve-and-activate-the-new-root) before you use the new private file.
+Complete the [approval procedure](#approve-and-activate-the-new-root) before you use the new private key file.
 
 ### Replace a root pair
 
 For example, retire A and keep B and C.
 
-1. Generate a fresh private file on the new custodian's offline computer.
+1. Generate a fresh private key file on the new custodian's offline computer.
 2. Transfer only the new public output to the coordinator.
 
 ~~~powershell
@@ -259,7 +259,7 @@ $current = (Get-FileHash roots/2.root.json -Algorithm SHA256).Hash.ToLowerInvari
 ~~~
 
 1. Merge the reviewed public root through a protected pull request.
-2. Set each changed online secret to the new private file contents. Set `CURRENT_ROOT_PIN` to `$current`.
+2. Set each changed online secret to the new private key file contents. Set `CURRENT_ROOT_PIN` to `$current`.
 3. Keep `ROOT_PIN` unchanged.
 4. Enable publication and start a new run.
 5. Check the new release from the old trusted root and a client with previous metadata.

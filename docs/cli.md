@@ -22,7 +22,7 @@ snapshot.key    ----->       snapshot.pub        |
 timestamp.key   ----->       timestamp.pub     --+
 ~~~
 
-Each arrow indicates the creation of public data. Keep all private files outside Git.
+Each arrow indicates the creation of public data. Keep all private key files outside Git.
 The CLI does not upload files, change GitHub settings or publish a release.
 
 ## Install once
@@ -54,10 +54,13 @@ python3.14 aoa.py status
 Replace the example checkout path. Use `python3.14` for `python` if your shell requires it.
 The remaining commands are the same on both systems. Adjust storage paths for each computer.
 
-## Generate files
+## Generate signing key pairs
+
+The .key file contains the private key that creates signatures. Keep this key secret.
+The .pub file contains the public verification key, its role and its ID. You can share it.
 
 Use separate encrypted devices for A, B and C. Keep their private directories under independent control.
-The CLI does not encrypt the private files. Base64 is an encoding.
+The CLI does not encrypt the private key files. Base64 is an encoding.
 Use an existing directory outside the checkout for each private location.
 
 Run one command per offline custodian. Replace the example path with the actual mounted directory.
@@ -75,13 +78,13 @@ On a separate administration computer, create the three publication pairs.
 python aoa.py generate online --private-dir "<online key directory>"
 ~~~
 
-Each command writes private files in the selected directory.
-It writes the matching public files in `work/public/` in that checkout.
+Each command writes private key files in the selected directory.
+It writes the matching public key files in `work/public/` in that checkout.
 Keep encrypted recovery copies. Send only the .pub files to the coordinator.
 Compare the displayed key IDs through an independent authenticated channel.
 Use `--public-dir` to select a separate exchange directory.
 
-To recover a missing public file from an existing private file, use the following command.
+To recover a missing public key file from an existing private key file, use the following command.
 
 ~~~text
 python aoa.py public root-a --private-dir "<device A>"
@@ -143,7 +146,7 @@ The final file fingerprint includes the signatures. It differs from the content 
 | `targets.key` contents | Environment secret `TARGETS_KEY` |
 | `snapshot.key` contents | Environment secret `SNAPSHOT_KEY` |
 | `timestamp.key` contents | Environment secret `TIMESTAMP_KEY` |
-| Three root private files | Separate offline custody only |
+| Three root private key files | Separate offline custody only |
 | Six .pub files | Local public exchange. Git ignores the default exchange directory. |
 
 Use the [publication environment](keys.md#configure-publication).
