@@ -1,0 +1,20 @@
+name: Add an addon
+description: Add an addon. Keep the title prefix.
+title: "[Integration] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Repository
+      description: Enter the owner and the repository name.
+      placeholder: "example/ExampleAddon"
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Release tag
+      description: Enter the exact tag of a published release.
+      placeholder: "v1.0.0"
+    validations:
+      required: true

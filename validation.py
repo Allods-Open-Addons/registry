@@ -1,6 +1,11 @@
-import hashlib, json, re, stat, zipfile
+import hashlib
+import json
+import re
+import stat
+import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
+
 import yaml
 from defusedxml.ElementTree import fromstring
 from jsonschema import Draft202012Validator

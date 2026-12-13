@@ -1,0 +1,51 @@
+"""Verify the package for each changed entry without running addon code."""
+
+import json
+import sys
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+from registry import entries, ROOT
+from source import read_url
+from validation import check, SHA, digest, inspect
+
+
+def recheck(base):
+    check(re.fullmatch(SHA, base), "Invalid base revision")
+    names = (
+        subprocess.check_output(
+            ["git", "diff", "--name-only", "-z", base, "HEAD", "--", "addons"]
+        )
+        .decode()
+        .split("\0")
+    )
+    changed = {s.split("/")[1] for s in names if s.startswith("addons/")}
+    current = entries(ROOT)
+    for id in changed:
+        check(id in current, "Use the unpublish form")
+        entry = current[id]
+        if not entry["enabled"]:
+            continue
+        r = entry["release"]
+        url = (
+            "https://api.github.com/repos/"
+            + entry["repository"]
+            + "/releases/assets/"
+            + str(int(r["assetId"]))
+        )
+        data = read_url(url, 50 * 1024**2, True)
+        check(digest(data) == r["digest"], "Asset changed after intake")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "input"
+            path.write_bytes(data)
+            check(
+                inspect(path, entry["manifest"], r["tag"])
+                == json.loads((ROOT / "addons" / id / "files.json").read_bytes()),
+                "File list mismatch",
+            )
+
+
+if __name__ == "__main__":
+    recheck(sys.argv[1])

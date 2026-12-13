@@ -1,0 +1,20 @@
+name: Remove an addon from the catalog
+description: Remove an addon from the catalog. Keep the title prefix.
+title: "[Unpublish] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Addon ID
+      description: Enter the ID in lowercase letters.
+      placeholder: "exampleaddon"
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Reason
+      description: Give the reason in one line.
+      placeholder: "End of support"
+    validations:
+      required: true

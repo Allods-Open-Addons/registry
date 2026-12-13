@@ -1,0 +1,20 @@
+name: Update an addon
+description: Update an addon. Keep the title prefix.
+title: "[Update] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Addon ID
+      description: Enter the ID in lowercase letters.
+      placeholder: "exampleaddon"
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Release tag
+      description: Enter the exact tag of a published release.
+      placeholder: "v1.1.0"
+    validations:
+      required: true
