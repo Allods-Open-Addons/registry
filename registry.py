@@ -1,7 +1,6 @@
 """Build a candidate from one issue. Build a catalog from approved candidates."""
 
 import argparse
-import base64
 import json
 import os
 import re
@@ -9,10 +8,7 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import (
-    Ed25519PrivateKey,
-    Ed25519PublicKey,
-)
+from trust import authenticated_index, sign_release
 
 from source import Source, manifest, resources
 from validation import (
@@ -263,27 +259,25 @@ def catalog(root, revision, serial):
     )
 
 
-def publish(root, dist, revision, serial, key):
+def publish(root, dist, revision, serial, pin, secrets):
     index = catalog(root, revision, serial)
     dump(dist / "index.json", index)
     for e in index["addons"]:
         data = (root / "addons" / e["id"] / "resources.json").read_bytes()
         (dist / ("resources-" + e["id"] + ".json")).write_bytes(data)
-    sig = key.sign((dist / "index.json").read_bytes())
-    (dist / "index.sig").write_bytes(sig)
+    sign_release(root/"roots",dist,serial,pin,secrets)
 
 
-def verify(dist, key, last):
-    payload = (dist / "index.json").read_bytes()
-    key.verify((dist / "index.sig").read_bytes(), payload)
-    index = json.loads(payload)
-    check(
-        index["schema"] == 1
-        and index["serial"] >= last
-        and datetime.fromisoformat(index["expires"]) > utc(),
-        "Old or expired catalog",
-    )
+def verify(dist,bootstrap,last=0,previous_digest=None):
+    payload,serial=authenticated_index(dist,bootstrap)
+    index=json.loads(payload)
+    check(index["schema"]==1 and index["serial"]==serial and
+        (serial>last or (serial==last and digest(payload)==previous_digest))
+        and datetime.fromisoformat(index["created"])<=utc()<datetime.fromisoformat(index["expires"]),
+        "Old, inconsistent or expired catalog")
+    blocked={row["digest"] for row in index["revoked"]}
     for e in index["addons"]:
+        check(e["release"]["digest"] not in blocked,"Revoked package")
         check(
             re.fullmatch(ID, e["id"])
             and digest((dist / ("resources-" + e["id"] + ".json")).read_bytes()) == e["resources"],
@@ -305,7 +299,8 @@ def main():
     p.add_argument("revision")
     p.add_argument("serial", type=int)
     p = sub.add_parser("verify")
-    p.add_argument("public")
+    p.add_argument("bootstrap",type=Path)
+    p.add_argument("--previous-digest")
     p.add_argument("--last", type=int, default=0)
     args = ap.parse_args()
     if args.action == "check":
@@ -336,21 +331,11 @@ def main():
     elif args.action == "publish":
         dist = ROOT / "dist"
         check(not dist.exists(), "Use a new output directory")
-        key = Ed25519PrivateKey.from_private_bytes(
-            base64.b64decode(os.environ["SIGNING_KEY"], validate=True)
-        )
-        check(
-            base64.b64encode(key.public_key().public_bytes_raw()).decode()
-            == os.environ["PUBLIC_KEY"],
-            "Signing key mismatch",
-        )
-        publish(ROOT, dist, args.revision, args.serial, key)
-        verify(dist, key.public_key(), args.serial)
+        pin=os.environ["ROOT_PIN"]
+        publish(ROOT,dist,args.revision,args.serial,pin,os.environ)
+        verify(dist,(ROOT/"roots/1.root.json").read_bytes(),args.serial-1)
     else:
-        key = Ed25519PublicKey.from_public_bytes(
-            base64.b64decode(args.public, validate=True)
-        )
-        print("Verified serial:", verify(ROOT / "dist", key, args.last)["serial"])
+        print("Verified serial:",verify(ROOT/"dist",args.bootstrap.read_bytes(),args.last,args.previous_digest)["serial"])
 
 
 if __name__ == "__main__":

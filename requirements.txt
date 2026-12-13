@@ -12,3 +12,6 @@ pycparser==3.12
 PyYAML==6.0.4
 referencing==0.37.0
 rpds-py==2026.9.1
+securesystemslib==1.6.0
+tuf==7.0.1
+urllib3==2.8.0

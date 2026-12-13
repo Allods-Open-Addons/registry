@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 4 * * 2'
+    - cron: '17 4 * * *'
 permissions:
   contents: write
 concurrency:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
     environment: publication
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -27,12 +27,18 @@ jobs:
       - run: python -m unittest -v
       - name: Check the revision and sign the index
         env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          PUBLIC_KEY: ${{ vars.PUBLIC_KEY }}
+          ROOT_PIN: ${{ vars.ROOT_PIN }}
+          CURRENT_ROOT_PIN: ${{ vars.CURRENT_ROOT_PIN }}
+          TARGETS_KEY: ${{ secrets.TARGETS_KEY }}
+          SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+          TIMESTAMP_KEY: ${{ secrets.TIMESTAMP_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          latest=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(test("^catalog-[0-9]+$")) | split("-")[1] | tonumber] | max // 0')
+          test "$GITHUB_RUN_NUMBER" -gt "$latest"
           python registry.py publish "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
       - name: Publish the catalog
         env:

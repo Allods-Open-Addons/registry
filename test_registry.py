@@ -10,8 +10,11 @@ from unittest.mock import patch
 import recheck
 
 import yaml
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import load_pem_private_key
+import hashlib
+import base64
+from trust import root_document,chain,ONLINE,CryptoSigner
+from tuf.api.exceptions import UnsignedMetadataError,LengthOrHashMismatchError
 from PIL import Image
 
 from registry import entries, prepare, publish, request, verify
@@ -247,19 +250,80 @@ class Tests(unittest.TestCase):
                     titles = re.findall(r"^#+ (.+)$", target.read_text("utf8"), re.M)
                     self.assertIn(anchor, [s.lower().replace(" ", "-") for s in titles])
 
-    def test_publication(self):
+    def setup_keys(self):
         self.run_issue()
-        key = Ed25519PrivateKey.generate()
-        out = self.root / "dist"
-        publish(self.root, out, "a" * 64, 1, key)
-        self.assertEqual(len(verify(out, key.public_key(), 1)["addons"]), 1)
+        self.folder=self.root/"roots"
+        self.folder.mkdir()
+        self.keys=[CryptoSigner.generate_ed25519() for _ in range(6)]
+        self.bootstrap=self.rotate(1,self.keys,self.keys[:2])
+        self.pin=hashlib.sha256(self.bootstrap).hexdigest()
+
+    def rotate(self,v,keys,signers):
+        md=root_document(v,[k.public_key for k in keys])
+        for k in signers:
+            md.sign(k,append=True)
+        data=md.to_bytes()
+        (self.folder/f"{v}.root.json").write_bytes(data)
+        self.env={role.upper()+"_KEY":base64.b64encode(load_pem_private_key(k.private_bytes,None).private_bytes_raw()) for role,k in zip(ONLINE,keys[3:])}
+        self.env["CURRENT_ROOT_PIN"]=hashlib.sha256(data).hexdigest()
+        return data
+
+    def test_publication(self):
+        self.setup_keys()
+        out=self.root/"dist"
+        publish(self.root,out,"a"*64,1,self.pin,self.env)
+        self.assertEqual(len(verify(out,self.bootstrap)["addons"]),1)
         with self.assertRaises(ValueError):
-            verify(out, key.public_key(), 2)
-        (out / "index.json").write_bytes(b"{}")
-        with self.assertRaises(InvalidSignature):
-            verify(out, key.public_key(), 1)
-        r = dict(id="exampleaddon", digest=digest(package()), reason="test")
-        (self.root / "policies/revoked.json").write_text(json.dumps([r]))
-        other = self.root / "other"
-        publish(self.root, other, "f" * 40, 2, key)
-        self.assertEqual(verify(other, key.public_key(), 2)["addons"], [])
+            verify(out,self.bootstrap,2)
+        with self.assertRaises(ValueError):
+            verify(out,self.bootstrap,1,"wrong")
+        verify(out,self.bootstrap,1,digest((out/"index.json").read_bytes()))
+        (out/"index.json").write_bytes(b"{}")
+        with self.assertRaises(LengthOrHashMismatchError):
+            verify(out,self.bootstrap)
+        r=dict(id="exampleaddon",digest=digest(package()),reason="test")
+        (self.root/"policies/revoked.json").write_text(json.dumps([r]))
+        other=self.root/"other"
+        publish(self.root,other,"f"*40,2,self.pin,self.env)
+        self.assertEqual(verify(other,self.bootstrap,1)["addons"],[])
+
+    def test_rotation(self):
+        self.setup_keys()
+        new=[CryptoSigner.generate_ed25519() for _ in range(6)]
+        old=self.env
+        for keys in (new[:2],self.keys[:2],self.keys[:1]+new[:2]):
+            self.rotate(2,new,keys)
+            with self.assertRaises(UnsignedMetadataError):
+                chain(self.folder,self.pin)
+        self.rotate(2,new,self.keys[:2]+new[:2])
+        old["CURRENT_ROOT_PIN"]=self.env["CURRENT_ROOT_PIN"]
+        with self.assertRaises(UnsignedMetadataError):
+            publish(self.root,self.root/"bad","a"*64,2,self.pin,old)
+        out=self.root/"dist"
+        publish(self.root,out,"a"*64,2,self.pin,self.env)
+        self.assertEqual(verify(out,self.bootstrap)["serial"],2)
+        with self.assertRaises(ValueError):
+            chain(self.folder,"invalid")
+
+    def test_expiration_and_tampering(self):
+        from datetime import datetime, UTC, timedelta
+        from tuf.api.exceptions import ExpiredMetadataError
+        from tuf.api.metadata import Metadata
+        self.setup_keys()
+        out=self.root/"dist"
+        publish(self.root,out,"a"*64,1,self.pin,self.env)
+        resource=next(out.glob("resources-*"))
+        resource.write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError,"Changed resources"):
+            verify(out,self.bootstrap)
+        stamp=out/"timestamp.json"
+        md=Metadata.from_bytes(stamp.read_bytes())
+        md.signed.expires=datetime.now(UTC)-timedelta(days=1)
+        md.sign(self.keys[-1])
+        stamp.write_bytes(md.to_bytes())
+        with self.assertRaises(ExpiredMetadataError):
+            verify(out,self.bootstrap)
+        md.sign(self.keys[-2])
+        stamp.write_bytes(md.to_bytes())
+        with self.assertRaises(UnsignedMetadataError):
+            verify(out,self.bootstrap)
