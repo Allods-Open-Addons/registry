@@ -4,6 +4,8 @@ The registry supplies a signed catalog to Allods Open Addons Manager.
 Each entry identifies one package from a public GitHub release.
 The registry does not install addons or run their scripts.
 
+For registry signing, start with the [Windows and macOS CLI](docs/cli.md).
+
 ## Add your first addon
 
 1. Read the [developer instructions](docs/developer.md).

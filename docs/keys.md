@@ -1,5 +1,8 @@
 # Signing keys and recovery
 
+Use the [registry CLI](cli.md) for the file-based procedure on Windows and macOS.
+This reference also describes the lower-level commands. Use one procedure for each ceremony.
+
 Use [TUF metadata](https://theupdateframework.github.io/specification/latest/) with Ed25519 keys.
 No certificate subscription, paid signing service or hosted key vault is necessary for this procedure.
 The procedure protects registry downloads after installation of a trusted client.
