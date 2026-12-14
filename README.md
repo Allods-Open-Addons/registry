@@ -5,6 +5,7 @@ Each entry identifies one package from a public GitHub release.
 The registry does not install addons or run their scripts.
 
 For registry signing, start with the [Windows and macOS CLI](docs/cli.md).
+See the [proposed signing CLI specification](docs/tuf-cli-spec.md) for the next interface and acceptance tests.
 
 ## Add your first addon
 
