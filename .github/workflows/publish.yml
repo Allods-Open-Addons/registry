@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.14"
-      - run: "python -m pip install --only-binary=:all: -r requirements.txt"
+      - run: "python -m pip install --only-binary=:all: -r requirements.txt ."
       - run: python -m unittest -v
       - name: Check the revision and sign the index
         env:
@@ -39,7 +39,7 @@ jobs:
           test "$GITHUB_RUN_ATTEMPT" = 1
           latest=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(test("^catalog-[0-9]+$")) | split("-")[1] | tonumber] | max // 0')
           test "$GITHUB_RUN_NUMBER" -gt "$latest"
-          python registry.py publish "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+          aoa registry publish "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
       - name: Publish the catalog
         env:
           GH_TOKEN: ${{ github.token }}

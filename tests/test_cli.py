@@ -3,15 +3,22 @@
 import contextlib
 import hashlib
 import io
+import os
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import unittest
 import venv
 from pathlib import Path
 
-import aoa
-import trust
+from tuf.api.metadata import Metadata
+
+from aoa.cli import main as cli
+from aoa.paths import ROOT
+
+ENV = ROOT / ".venv"
+PYTHON = ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
 class Handoff(unittest.TestCase):
@@ -32,7 +39,7 @@ class Handoff(unittest.TestCase):
 
     def call(self, *argv):
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            aoa.run(list(map(str, argv)))
+            cli.run(list(map(str, argv)))
             return out.getvalue()
 
     def sign(self, role, digest):
@@ -48,7 +55,7 @@ class Handoff(unittest.TestCase):
         result = self.call("init", "--public-dir", self.pub, *self.history)
         first = self.roots / "1.root.json"
         digest = hashlib.sha256(
-            trust.Metadata.from_bytes(first.read_bytes()).signed_bytes
+            Metadata.from_bytes(first.read_bytes()).signed_bytes
         ).hexdigest()
         self.assertIn(digest, result)
         with self.assertRaises(ValueError):
@@ -88,7 +95,7 @@ class Handoff(unittest.TestCase):
         )
         second = self.roots / "2.root.json"
         digest = hashlib.sha256(
-            trust.Metadata.from_bytes(second.read_bytes()).signed_bytes
+            Metadata.from_bytes(second.read_bytes()).signed_bytes
         ).hexdigest()
         self.sign("root-b", digest)
         self.sign("root-c", digest)
@@ -116,11 +123,42 @@ class Handoff(unittest.TestCase):
         self.assertFalse(self.roots.exists())
 
 
+class InstalledCLI(unittest.TestCase):
+    def test_entry_points_outside_checkout(self):
+        executable = Path(sysconfig.get_path("scripts")) / (
+            "aoa.exe" if os.name == "nt" else "aoa"
+        )
+        manifest = ROOT / "examples/minimal/addon-manifest.json"
+        with tempfile.TemporaryDirectory() as folder:
+            for command in ([sys.executable, "-m", "aoa"], [str(executable)]):
+                with self.subTest(command=command):
+                    result = subprocess.run(
+                        [*command, "registry", "check", str(manifest)],
+                        cwd=folder,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Valid manifest: ExampleAddon", result.stdout)
+
+    def test_subdirectory(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "aoa", "registry", "audit"],
+            cwd=ROOT / "docs",
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("revocations", result.stdout)
+
+
 class Launcher(unittest.TestCase):
     def test_clean_checkout_instructions(self):
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "aoa.py"
-            script.write_bytes((aoa.BASE / "aoa.py").read_bytes())
+            script.write_bytes((ROOT / "aoa.py").read_bytes())
             result = subprocess.run(
                 [sys.executable, "-S", str(script), "status"],
                 cwd=folder,
@@ -132,16 +170,16 @@ class Launcher(unittest.TestCase):
             self.assertIn("requirements.txt", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
 
-    @unittest.skipUnless(aoa.PYTHON.is_file(), "Requires local project environment")
+    @unittest.skipUnless(PYTHON.is_file(), "Requires local project environment")
     def test_launch_from_empty_environment(self):
         with tempfile.TemporaryDirectory() as folder:
             outer = Path(folder) / "empty environment"
             venv.create(outer, with_pip=False)
-            exe = outer / aoa.PYTHON.relative_to(aoa.ENV)
+            exe = outer / PYTHON.relative_to(ENV)
             result = subprocess.run(
                 [
                     str(exe),
-                    str(aoa.BASE / "aoa.py"),
+                    str(ROOT / "aoa.py"),
                     "status",
                     "--roots",
                     "empty roots",

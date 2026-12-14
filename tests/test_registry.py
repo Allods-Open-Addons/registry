@@ -5,99 +5,29 @@ import json
 import re
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
 import yaml
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
+from jsonschema import Draft202012Validator
 from PIL import Image
+from securesystemslib.signer import CryptoSigner
 from tuf.api.exceptions import LengthOrHashMismatchError, UnsignedMetadataError
 
-import recheck
-from registry import (
-    WrongForm,
-    addon_id,
-    catalog,
-    entries,
-    prepare,
-    publish,
-    request,
-    verify,
-)
-from source import clean, manifest, resources
-from trust import ONLINE, CryptoSigner, chain, root_document
-from validation import (
-    ROOT,
-    SCHEMA,
-    Draft202012Validator,
-    digest,
-    inspect,
-    parse,
-    validate,
-    version,
-)
-
-EXAMPLE = ROOT / "examples/minimal/addon-manifest.json"
-
-
-def issue(kind="Integration", value="v1.0.0", author=123):
-    url = "https://github.com/example/ExampleAddon"
-    body = f"### Release URL\n\n{url}/releases/tag/{value}"
-    if kind == "Metadata":
-        body = f"### Commit URL\n\n{url}/commit/{value}"
-    if kind == "Unpublish":
-        body = f"### Repository URL\n\n{url}\n\n### Reason\n\n{value}"
-    return dict(
-        number=1,
-        user={"id": author},
-        title=f"[{kind}] example",
-        state="open",
-        body=body,
-    )
-
-
-def package(tag="v1.0.0", prefix="ExampleAddon/", extra=None):
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w") as z:
-        z.writestr(
-            zipfile.ZipInfo(prefix + "AddonDesc.(UIAddon).xdb"),
-            f"<UIAddon><Name>ExampleAddon</Name><userAddonInfo><version>{tag[1:]}</version></userAddonInfo></UIAddon>",
-        )
-        z.writestr(zipfile.ZipInfo(prefix + "main.lua"), "-- demo " + tag)
-        if extra:
-            z.writestr(*extra)
-    return out.getvalue()
-
-
-class Fake:
-    def __init__(self, repo, ref):
-        self.repo = repo
-        self.info = dict(id=42, owner=dict(id=123))
-        self.commit = "a" * 64
-        self.files = {
-            "addon-manifest.json": EXAMPLE.read_bytes(),
-            "README.md": b"# Example",
-        }
-
-    def get(self, p, limit):
-        return self.files[p]
-
-    def license(self, m):
-        return "Test license"
-
-    def release(self, tag, asset):
-        data = package(tag)
-        return data, dict(
-            tag=tag,
-            version=tag[1:],
-            asset=asset,
-            assetId=321,
-            commit=self.commit,
-            digest=digest(data),
-            url=f"https://github.com/{self.repo}/releases/download/{tag}/{asset}",
-        )
+from aoa.common import digest, version
+from aoa.manifest import SCHEMA, manifest, parse, validate
+from aoa.packages import inspect
+from aoa.paths import ROOT
+from aoa.registry import recheck
+from aoa.registry.catalog import addon_id, catalog, entries
+from aoa.registry.integration import WrongForm, prepare, request
+from aoa.registry.publication import publish, verify
+from aoa.resources import clean, resources
+from aoa.tuf.metadata import ONLINE, root_document
+from aoa.tuf.verification import chain
+from tests.fixtures.addon import EXAMPLE, Fake, issue, package
 
 
 class Tests(unittest.TestCase):
@@ -229,15 +159,21 @@ class Tests(unittest.TestCase):
         self.run_issue("Unpublish", "End of support")
         self.assertFalse(entries(self.root)[addon_id(42)]["enabled"])
 
+    def test_release_notes_are_sanitized_before_storage(self):
+        self.run_issue()
+        notes = entries(self.root)[addon_id(42)]["release"]["notes"]
+        self.assertIn("<h1>Release</h1>", notes)
+        self.assertNotIn("script", notes)
+
     def test_package_recheck(self):
         self.run_issue()
         with (
             patch.object(recheck, "ROOT", self.root),
             patch(
-                "recheck.subprocess.check_output",
+                "aoa.registry.recheck.subprocess.check_output",
                 return_value=f"addons/{addon_id(42)}/entry.json\0".encode(),
             ),
-            patch("recheck.read_url", return_value=package()) as download,
+            patch("aoa.registry.recheck.read_url", return_value=package()) as download,
         ):
             recheck.recheck("a" * 64)
             download.return_value = package(extra=("ExampleAddon/change.txt", "change"))
@@ -372,8 +308,7 @@ class Tests(unittest.TestCase):
         import contextlib
         import sys
 
-        import keygen
-        import trust
+        from aoa.cli import keygen, trust
 
         roots = self.root / "roots"
         roots.mkdir()
@@ -426,7 +361,9 @@ class Tests(unittest.TestCase):
         e = json.loads(first.read_bytes())
         e["manifest"]["configs"] = ["shared"]
         first.write_text(json.dumps(e), encoding="utf8")
-        with patch("registry.inspect", return_value={"main.lua": "mock"}):
+        with patch(
+            "aoa.registry.integration.inspect", return_value={"main.lua": "mock"}
+        ):
             prepare(data, self.root, Other)
         entries_by_id = {
             item["id"]: item for item in catalog(self.root, "b" * 64, 1)["addons"]
@@ -448,7 +385,7 @@ class Tests(unittest.TestCase):
             "c": item("c", "alpha", "common.zip"),
             "d": item("d", "Delta", "common.zip"),
         }
-        with patch("registry.entries", return_value=rows):
+        with patch("aoa.registry.catalog.entries", return_value=rows):
             index = catalog(self.root, "c" * 64, 1)
         self.assertEqual(
             {e["id"]: e["incompatible"] for e in index["addons"]},

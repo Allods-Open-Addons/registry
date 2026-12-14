@@ -3,20 +3,33 @@
 import json
 import re
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-from registry import ROOT, entries
-from source import read_url
-from validation import SHA, check, digest, inspect
+from aoa.common import SHA, check, digest
+from aoa.github import read_url
+from aoa.packages import inspect
+from aoa.paths import ROOT
+
+from .catalog import entries
 
 
 def recheck(base):
     check(re.fullmatch(SHA, base), "Invalid base revision")
     names = (
         subprocess.check_output(
-            ["git", "diff", "--name-only", "-z", base, "HEAD", "--", "addons"]
+            [
+                "git",
+                "-C",
+                str(ROOT),
+                "diff",
+                "--name-only",
+                "-z",
+                base,
+                "HEAD",
+                "--",
+                "addons",
+            ]
         )
         .decode()
         .split("\0")
@@ -45,7 +58,3 @@ def recheck(base):
                 == json.loads((ROOT / "addons" / id / "files.json").read_bytes()),
                 "File list mismatch",
             )
-
-
-if __name__ == "__main__":
-    recheck(sys.argv[1])

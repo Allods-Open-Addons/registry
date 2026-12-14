@@ -1,3 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "allods-open-addons-registry"
+version = "0.1.0.dev0"
+description = "Local CLI and publication tools for the Allods Open Addons registry"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+dependencies = [
+    "cryptography==51.0.1",
+    "defusedxml==0.7.1",
+    "jsonschema==4.26.0",
+    "markdown-it-py==4.3.0",
+    "nh3==0.3.8",
+    "pillow==13.0.0",
+    "PyYAML==6.0.4",
+    "securesystemslib==1.6.0",
+    "tuf==7.0.1",
+]
+
+[project.scripts]
+aoa = "aoa.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aoa"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/1.0.0/addon-manifest.schema.json" = "aoa/addon-manifest.schema.json"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/schemas", "/README.md", "/LICENSE", "/pyproject.toml"]
+
 [tool.ruff]
 target-version = "py314"
 line-length = 88
@@ -8,7 +43,7 @@ select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
 
 [tool.mypy]
 python_version = "3.14"
-files = ["."]
+files = ["src", "tests"]
 exclude = '(^|/)(work|dist|addons|build|venv)/'
 check_untyped_defs = true
 warn_unused_ignores = true

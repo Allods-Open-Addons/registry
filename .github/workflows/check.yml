@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.14"
-      - run: "python -m pip install --only-binary=:all: -r requirements-dev.txt"
+      - run: "python -m pip install --only-binary=:all: -r requirements-dev.txt ."
       - run: python -m pip check
       - run: python -m ruff check .
       - run: python -m ruff format --check .
@@ -26,13 +26,13 @@ jobs:
       - name: Lint GitHub Actions workflows
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 -shellcheck="" -pyflakes="" .github/workflows/*.yml
       - run: python -m unittest -v
-      - run: python registry.py audit
+      - run: aoa registry audit
       - name: Check changed packages
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: python recheck.py "$BASE"
+        run: aoa registry recheck "$BASE"
   cli:
     if: github.event.repository.private == false
     strategy:
@@ -48,6 +48,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.14"
-      - run: "python -m pip install --only-binary=:all: -r requirements.txt"
-      - run: python aoa.py status
-      - run: python -m unittest -v test_cli test_keys
+      - run: "python -m pip install --only-binary=:all: -r requirements.txt ."
+      - run: aoa tuf status
+      - run: python -m unittest -v tests.test_cli tests.test_keys

@@ -1,19 +1,13 @@
 """Read public GitHub data. Do not import or run code from an addon."""
 
 import base64
-import io
 import json
 import os
 import re
-from pathlib import Path
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-import nh3
-from markdown_it import MarkdownIt
-from PIL import Image
-
-from validation import FILES, REPO, SHA, check, digest, parse, path_ok, version
+from aoa.common import REPO, SHA, check, digest, path_ok, version
 
 MB = 1024**2
 
@@ -172,116 +166,5 @@ class Source:
             downloads=a["download_count"],
             prerelease=r["prerelease"],
             immutable=r.get("immutable", False),
-            notes=clean((r["body"] or "")[:65536], "md"),
+            notes=(r["body"] or "")[:65536],
         )
-
-
-def manifest(src):
-    files = [p for p in FILES if p in src.files]
-    check(len(files) == 1, "Supply exactly one root manifest")
-    return parse(src.get(files[0], 65536), Path(files[0]).suffix)
-
-
-def clean(text, ext):
-    html = (
-        MarkdownIt("commonmark", {"html": True}).enable("table").render(text)
-        if ext == "md"
-        else text
-    )
-    return nh3.clean(
-        html,
-        tags=set(
-            [
-                "p",
-                "br",
-                "h1",
-                "h2",
-                "h3",
-                "h4",
-                "h5",
-                "h6",
-                "hr",
-                "strong",
-                "b",
-                "i",
-                "em",
-                "del",
-                "s",
-                "pre",
-                "code",
-                "div",
-                "span",
-                "ul",
-                "ol",
-                "li",
-                "kbd",
-                "table",
-                "thead",
-                "tbody",
-                "tr",
-                "th",
-                "td",
-                "blockquote",
-                "details",
-                "summary",
-                "a",
-            ]
-        ),
-        attributes={"a": {"href", "title"}},
-        url_schemes={"https"},
-        attribute_filter=lambda tag, key, v: (
-            v if key != "href" or v.startswith("https://") else None
-        ),
-        clean_content_tags={
-            "script",
-            "style",
-            "iframe",
-            "object",
-            "form",
-            "svg",
-            "math",
-            "template",
-            "head",
-        },
-    )
-
-
-def resources(src, m):
-    out = {"license": src.license(m), "docs": {}, "images": {}}
-    a = m.get("assets", {})
-    docs = a.get("docs", {})
-    paths = set(m["description"].get("full", {}).values()) | set(
-        m.get("changelog", {}).values()
-    )
-    if "readme" in docs:
-        paths.add(docs["readme"])
-    elif "README.md" in src.files:
-        paths.add("README.md")
-    for p in sorted(paths):
-        out["docs"][p] = clean(
-            src.get(p, 512 * 1024).decode("utf-8-sig"), p.rsplit(".", 1)[-1]
-        )
-    imgs = a.get("images", {})
-    image_paths = [imgs.get("main"), imgs.get("icon"), *imgs.get("carousel", [])]
-    for p in filter(None, image_paths):
-        limit = (
-            MB // 2
-            if p == imgs.get("icon")
-            else 3 * MB
-            if p == imgs.get("main")
-            else 5 * MB
-        )
-        data = src.get(p, limit)
-        with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as img:
-            check(
-                img.width * img.height <= 12000000 and getattr(img, "n_frames", 1) == 1,
-                "Invalid image size or animation",
-            )
-            img.load()
-            if p == imgs.get("icon"):
-                check(img.size == (256, 256), "Use a 256 x 256 icon")
-            buf = io.BytesIO()
-            img.convert("RGBA").save(buf, format="PNG")
-            check(buf.tell() <= 12 * MB, "Large decoded image")
-            out["images"][p] = base64.b64encode(buf.getvalue()).decode("ascii")
-    return out

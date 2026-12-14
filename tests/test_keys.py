@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 from tuf.api.exceptions import UnsignedMetadataError
 
-import keygen
-import trust
+from aoa.cli import keygen, trust
+from aoa.tuf.verification import chain
 
 
 def invoke(module, *args):
@@ -72,7 +72,7 @@ class KeyCommands(unittest.TestCase):
         second = self.folder / "2.root.json"
         self.sign(second, 1)
         with self.assertRaises(UnsignedMetadataError):
-            trust.chain(self.folder, self.pin)
+            chain(self.folder, self.pin)
         with self.assertRaises(ValueError):
             self.sign(second, 1)
         self.sign(second, 2)
@@ -85,6 +85,6 @@ class KeyCommands(unittest.TestCase):
         invoke(trust, *args, "--renew")
         third = self.folder / "3.root.json"
         self.sign(third, 1, 2)
-        latest, _ = trust.chain(self.folder, self.pin)
+        latest, _ = chain(self.folder, self.pin)
         self.assertEqual(latest.signed.version, 3)
         self.assertEqual(hashlib.sha256(self.first.read_bytes()).hexdigest(), self.pin)

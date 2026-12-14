@@ -1,0 +1,119 @@
+"""Read the registry and construct the approved catalog."""
+
+import json
+import re
+from datetime import UTC, datetime, timedelta
+from uuid import NAMESPACE_URL, uuid5
+
+from aoa.common import ID, REPO, SHA, check, digest, version
+from aoa.manifest import validate
+
+from .conflicts import apply_conflicts
+
+
+def load(file):
+    return json.loads(file.read_text("utf8"))
+
+
+def dump(file, obj):
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(
+        (
+            json.dumps(
+                obj, indent=2, ensure_ascii=False, sort_keys=True, allow_nan=False
+            )
+            + "\n"
+        ).encode()
+    )
+
+
+def utc():
+    return datetime.now(UTC).replace(microsecond=0)
+
+
+def addon_id(number):
+    check(type(number) is int and number > 0, "Invalid repository ID")
+    return str(uuid5(NAMESPACE_URL, f"https://api.github.com/repositories/{number}"))
+
+
+def entries(root):
+    result = {}
+    urls = set()
+    for p in sorted((root / "addons").glob("*/entry.json")):
+        e = load(p)
+        m = e["manifest"]
+        validate(m)
+        id = p.parent.name
+        check(
+            re.fullmatch(ID, id) and id == e["id"] == addon_id(e["repositoryId"]),
+            "ID mismatch",
+        )
+        r = e["release"]
+        version(r["tag"])
+        check(
+            r["asset"] == m["release"]["asset"]
+            and r["version"] == r["tag"].removeprefix("v"),
+            "Release mismatch",
+        )
+        check(
+            re.fullmatch(SHA, r["commit"])
+            and re.fullmatch(r"sha256:[a-f0-9]{64}", r["digest"]),
+            "Invalid release data",
+        )
+        check(
+            re.fullmatch(REPO, e["repository"])
+            and r["url"]
+            == f"https://github.com/{e['repository']}/releases/download/{r['tag']}/{r['asset']}",
+            "Invalid package URL",
+        )
+        for key in ("resources", "files"):
+            check(
+                e[key] == digest((p.parent / (key + ".json")).read_bytes()),
+                "Snapshot mismatch",
+            )
+        check(e["repository"].lower() not in urls, "Duplicate repository URL")
+        urls.add(e["repository"].lower())
+        result[id] = e
+    for key, entry in result.items():
+        links = entry["references"]
+        if "replacement" in links:
+            check(
+                links["replacement"] in result and links["replacement"] != key,
+                "Invalid replacement",
+            )
+    return result
+
+
+def revoked(root):
+    rows = load(root / "policies/revoked.json")
+    check(isinstance(rows, list), "Invalid revocation list")
+    for row in rows:
+        check(
+            re.fullmatch(ID, row["id"])
+            and re.fullmatch(r"sha256:[a-f0-9]{64}", row["digest"])
+            and row["reason"],
+            "Invalid revocation",
+        )
+    return rows
+
+
+def catalog(root, revision, serial):
+    check(re.fullmatch(SHA, revision) and serial > 0, "Missing revision or serial")
+    denied = revoked(root)
+    blocked = {r["digest"] for r in denied}
+    visible = [
+        e
+        for e in entries(root).values()
+        if e["enabled"] and e["release"]["digest"] not in blocked
+    ]
+    apply_conflicts(visible)
+    now = utc()
+    return dict(
+        schema=1,
+        serial=serial,
+        revision=revision,
+        created=now.isoformat(),
+        expires=(now + timedelta(days=30)).isoformat(),
+        revoked=denied,
+        addons=visible,
+    )
