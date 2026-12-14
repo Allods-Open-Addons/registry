@@ -1,15 +1,15 @@
 """Verify the package for each changed entry without running addon code."""
 
 import json
-import sys
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
-from registry import entries, ROOT
+from registry import ROOT, entries
 from source import read_url
-from validation import check, SHA, digest, inspect
+from validation import SHA, check, digest, inspect
 
 
 def recheck(base):

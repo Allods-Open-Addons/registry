@@ -18,7 +18,13 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.14"
-      - run: "python -m pip install --only-binary=:all: -r requirements.txt"
+      - run: "python -m pip install --only-binary=:all: -r requirements-dev.txt"
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy
+      - name: Lint GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 -shellcheck="" -pyflakes="" .github/workflows/*.yml
       - run: python -m unittest -v
       - run: python registry.py audit
       - name: Check changed packages

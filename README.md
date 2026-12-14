@@ -36,3 +36,27 @@ A reviewer must approve each change.
 | Report a security problem | [Security policy](SECURITY.md) |
 
 The examples use fictitious addons. The examples do not add entries to the catalog.
+
+## Check a registry change
+
+Use Python 3.14 in a virtual environment. Run the commands from the repository root.
+Install Go for the workflow check. The first run downloads actionlint.
+
+~~~sh
+python -m pip install --only-binary=:all: -r requirements-dev.txt
+python -m pip check
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy
+go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 -shellcheck="" -pyflakes=""
+python -m unittest
+python registry.py audit
+~~~
+
+The pull request job runs these checks on Ubuntu.
+Use the runtime requirements for publication and offline signing.
+
+## License
+
+The [MIT License](LICENSE) applies to the registry software and documentation.
+Each addon and its resources retain their own licenses.

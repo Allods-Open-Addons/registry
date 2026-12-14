@@ -5,13 +5,12 @@ import json
 import os
 import re
 import tempfile
-from uuid import NAMESPACE_URL, uuid5
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-
-from trust import authenticated_index, sign_release
+from uuid import NAMESPACE_URL, uuid5
 
 from source import Source, manifest, resources
+from trust import authenticated_index, sign_release
 from validation import (
     ID,
     REPO,
@@ -77,7 +76,8 @@ def request(issue):
                 + r"/([^/\n]+)/?",
                 body,
             )
-        check(match, "Invalid issue form")
+        if match is None:
+            raise ValueError("Invalid issue form")
         repo, ref = match.groups()
         if kind == "Metadata":
             check(re.fullmatch(SHA, ref), "Use the full commit ID")
@@ -186,7 +186,8 @@ def prepare(issue, root=ROOT, factory=Source):
             (e for e in current.values() if e["repository"].lower() == name.lower()),
             None,
         )
-        check(old and old["enabled"], "Unknown or inactive addon")
+        if old is None or not old["enabled"]:
+            raise ValueError("Unknown or inactive addon")
         old.update(enabled=False, issue=issue["number"], withdrawal=ref)
         dump(root / "addons" / old["id"] / "entry.json", old)
         return old["id"]
@@ -285,7 +286,7 @@ def catalog(root, revision, serial):
         for e in entries(root).values()
         if e["enabled"] and e["release"]["digest"] not in blocked
     ]
-    groups = {}
+    groups: dict[str, set[str]] = {}
     for e in visible:
         m = e["manifest"]
         install = m.get("installName", m["name"])
@@ -294,7 +295,7 @@ def catalog(root, revision, serial):
             paths.append(m["release"]["asset"])
         for path in paths:
             groups.setdefault(path.casefold(), set()).add(e["id"])
-    collisions = {e["id"]: set() for e in visible}
+    collisions: dict[str, set[str]] = {e["id"]: set() for e in visible}
     for group in groups.values():
         for key in group:
             collisions[key].update(group - {key})

@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import io
 import json
 import re
@@ -7,20 +9,17 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-import recheck
-
 import yaml
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
-import hashlib
-import base64
-from trust import root_document, chain, ONLINE, CryptoSigner
-from tuf.api.exceptions import UnsignedMetadataError, LengthOrHashMismatchError
 from PIL import Image
+from tuf.api.exceptions import LengthOrHashMismatchError, UnsignedMetadataError
 
+import recheck
 from registry import (
+    WrongForm,
     addon_id,
     catalog,
-    WrongForm,
     entries,
     prepare,
     publish,
@@ -28,6 +27,7 @@ from registry import (
     verify,
 )
 from source import clean, manifest, resources
+from trust import ONLINE, CryptoSigner, chain, root_document
 from validation import (
     ROOT,
     SCHEMA,
@@ -274,12 +274,14 @@ class Tests(unittest.TestCase):
             md.sign(k, append=True)
         data = md.to_bytes()
         (self.folder / f"{v}.root.json").write_bytes(data)
-        self.env = {
-            role.upper() + "_KEY": base64.b64encode(
-                load_pem_private_key(k.private_bytes, None).private_bytes_raw()
-            )
-            for role, k in zip(ONLINE, keys[3:])
-        }
+        self.env: dict[str, str] = {}
+        for role, k in zip(ONLINE, keys[3:], strict=True):
+            private = load_pem_private_key(k.private_bytes, None)
+            if not isinstance(private, Ed25519PrivateKey):
+                raise TypeError("Expected Ed25519 test key")
+            self.env[role.upper() + "_KEY"] = base64.b64encode(
+                private.private_bytes_raw()
+            ).decode("ascii")
         self.env["CURRENT_ROOT_PIN"] = hashlib.sha256(data).hexdigest()
         return data
 
@@ -321,7 +323,8 @@ class Tests(unittest.TestCase):
             chain(self.folder, "invalid")
 
     def test_expiration_and_tampering(self):
-        from datetime import datetime, UTC, timedelta
+        from datetime import UTC, datetime, timedelta
+
         from tuf.api.exceptions import ExpiredMetadataError
         from tuf.api.metadata import Metadata
 
@@ -367,9 +370,10 @@ class Tests(unittest.TestCase):
 
     def test_offline_commands(self):
         import contextlib
+        import sys
+
         import keygen
         import trust
-        import sys
 
         roots = self.root / "roots"
         roots.mkdir()
@@ -397,7 +401,8 @@ class Tests(unittest.TestCase):
         pin = hashlib.sha256(root.read_bytes()).hexdigest()
         run("check", roots, pin)
         env = {
-            role.upper() + "_KEY": p.read_text() for role, p in zip(ONLINE, private[3:])
+            role.upper() + "_KEY": p.read_text()
+            for role, p in zip(ONLINE, private[3:], strict=True)
         }
         env["CURRENT_ROOT_PIN"] = pin
         publish(self.root, self.root / "dist", "c" * 64, 7, pin, env)

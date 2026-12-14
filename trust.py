@@ -14,18 +14,19 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PublicKey,
 )
 from securesystemslib.signer import CryptoSigner, SSlibKey
+from tuf.api.exceptions import DownloadHTTPError
 from tuf.api.metadata import (
     Metadata,
+    MetaFile,
     Root,
     Snapshot,
+    TargetFile,
     Targets,
     Timestamp,
-    MetaFile,
-    TargetFile,
 )
-from tuf.api.exceptions import DownloadHTTPError
 from tuf.ngclient import Updater
 from tuf.ngclient.fetcher import FetcherInterface
+
 from validation import check
 
 ONLINE = ("targets", "snapshot", "timestamp")
@@ -47,7 +48,7 @@ def root_document(version, keys):
     for key in keys[:3]:
         r.add_key(key, "root")
     r.roles["root"].threshold = 2
-    for role, key in zip(ONLINE, keys[3:]):
+    for role, key in zip(ONLINE, keys[3:], strict=True):
         r.add_key(key, role)
     return Metadata(r)
 
@@ -81,7 +82,6 @@ def policy(md, version):
 
 def chain(folder, pin):
     paths = sorted(folder.glob("*.root.json"), key=lambda p: int(p.name.split(".")[0]))
-    check(paths, "Missing offline root")
     previous = None
     for v, path in enumerate(paths, 1):
         data = path.read_bytes()
@@ -94,6 +94,8 @@ def chain(folder, pin):
             previous.signed.verify_delegate("root", md.signed_bytes, md.signatures)
         md.signed.verify_delegate("root", md.signed_bytes, md.signatures)
         previous = md
+    if previous is None:
+        raise ValueError("Missing offline root")
     check(not previous.signed.is_expired(), "Expired root")
     return previous, paths
 
@@ -160,7 +162,8 @@ def authenticated_index(dist, bootstrap):
         )
         client.refresh()
         target = client.get_targetinfo("index.json")
-        check(target is not None, "Missing index")
+        if target is None:
+            raise ValueError("Missing index")
         data = (dist / "index.json").read_bytes()
         target.verify_length_and_hashes(data)
         return data, Metadata.from_file(str(Path(tmp) / "targets.json")).signed.version

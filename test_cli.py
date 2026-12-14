@@ -5,9 +5,9 @@ import hashlib
 import io
 import subprocess
 import sys
-import venv
 import tempfile
 import unittest
+import venv
 from pathlib import Path
 
 import aoa

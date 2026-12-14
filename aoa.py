@@ -26,9 +26,9 @@ if (
     )
 
 try:
-    from tuf.api.metadata import Metadata, Root
-    from tuf.api.exceptions import RepositoryError
     from securesystemslib.exceptions import UnverifiedSignatureError
+    from tuf.api.exceptions import RepositoryError
+    from tuf.api.metadata import Metadata, Root
 
     import keygen
     import trust

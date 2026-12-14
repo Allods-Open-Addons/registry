@@ -88,7 +88,8 @@ class Source:
 
     def get(self, path, limit):
         entry = self.files.get(path_ok(path))
-        check(entry and entry["size"] <= limit, "Missing or large resource: " + path)
+        if entry is None or entry["size"] > limit:
+            raise ValueError("Missing or large resource: " + path)
         obj = api(self.prefix + "git/blobs/" + entry["sha"])
         check(obj["encoding"] == "base64", "Invalid Git blob")
         raw = base64.b64decode(obj["content"])
@@ -97,7 +98,8 @@ class Source:
                 rb"version https://git-lfs.github.com/spec/v1\noid sha256:([a-f0-9]{64})\nsize ([0-9]+)\n?",
                 raw,
             )
-            check(pointer and int(pointer[2]) <= limit, "Invalid LFS pointer")
+            if pointer is None or int(pointer[2]) > limit:
+                raise ValueError("Invalid LFS pointer")
             raw = read_url(
                 "https://media.githubusercontent.com/media/"
                 + self.repo
@@ -260,8 +262,8 @@ def resources(src, m):
             src.get(p, 512 * 1024).decode("utf-8-sig"), p.rsplit(".", 1)[-1]
         )
     imgs = a.get("images", {})
-    paths = [imgs.get("main"), imgs.get("icon"), *imgs.get("carousel", [])]
-    for p in filter(None, paths):
+    image_paths = [imgs.get("main"), imgs.get("icon"), *imgs.get("carousel", [])]
+    for p in filter(None, image_paths):
         limit = (
             MB // 2
             if p == imgs.get("icon")
