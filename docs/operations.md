@@ -41,7 +41,7 @@ Use the [developer instructions](developer.md#check-the-files) to install the to
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m unittest -v
-.\.venv\Scripts\python.exe registry.py audit
+.\.venv\Scripts\python.exe -m aoa registry audit
 ~~~
 
 ## Review a request

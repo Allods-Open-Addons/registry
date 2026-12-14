@@ -22,12 +22,12 @@ The future Manager needs an authenticated initial root and persistent update sta
 
 | Component | Current implementation | Target |
 | --- | --- | --- |
-| Entry point | `python aoa.py` | `aoa tuf` and `python -m aoa tuf` |
+| Signing commands | `aoa tuf status` | `aoa tuf` with explicit role subcommands |
 | Public exchange | `work/public/<slot>.pub` outside Git | Tracked `keys/<role>/<keyid>.pub` |
 | Root private key | Raw bytes in Base64 | Encrypted PKCS#8 PEM |
 | Signing | Latest root selected automatically | Explicit document and signer |
 | Root verification | `--bootstrap` or `--pin` | Automatic history discovery and a clear verification scope |
-| Publication | `registry.py publish` and GitHub Actions | Keep the release layout and independent CI checks |
+| Publication | `aoa registry publish` and GitHub Actions | Keep the release layout and independent CI checks |
 
 Reuse the TUF library for signing, serialization and verification.
 Keep the [catalog format](catalog.md) and [addon submission process](developer.md) compatible.

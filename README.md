@@ -37,20 +37,43 @@ A reviewer must approve each change.
 
 The examples use fictitious addons. The examples do not add entries to the catalog.
 
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/aoa/cli/` | Parse commands and display results. |
+| `src/aoa/tuf/` | Manage keys, root metadata, signatures, rotation and verification. |
+| `src/aoa/registry/` | Process issues, check installation conflicts, assemble the catalog and verify releases. |
+| `src/aoa/github.py` | Read GitHub responses and release assets. |
+| `src/aoa/manifest.py`, `packages.py`, `resources.py` | Validate manifests and packages. Clean documents and images. |
+| `tests/fixtures/` | Generate test packages and mock GitHub responses. |
+| `schemas/`, `policies/`, `examples/` | Store the registry contracts, policies and examples. |
+
+Run `aoa --help` or `python -m aoa --help` after installation.
+Use `aoa tuf status` for signing and `aoa registry audit` for catalog checks.
+The source launcher still accepts `python aoa.py status` with the local virtual environment.
+Run registry operations from the checkout or a subdirectory.
+The installed wheel includes the schema for standalone manifest checks.
+Build the wheel under `work/` to keep `dist/` available for catalog publication.
+
+~~~sh
+python -m pip wheel --no-deps --wheel-dir work/wheels .
+~~~
+
 ## Check a registry change
 
 Use Python 3.14 in a virtual environment. Run the commands from the repository root.
 Install Go for the workflow check. The first run downloads actionlint.
 
 ~~~sh
-python -m pip install --only-binary=:all: -r requirements-dev.txt
+python -m pip install --only-binary=:all: -r requirements-dev.txt -e .
 python -m pip check
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
 go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 -shellcheck="" -pyflakes=""
 python -m unittest
-python registry.py audit
+aoa registry audit
 ~~~
 
 The pull request job runs these checks on Ubuntu.

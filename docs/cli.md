@@ -36,22 +36,22 @@ Use the same reviewed revision on all computers.
 ~~~powershell
 Set-Location 'C:\Development\Allods\registry'
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
-python aoa.py status
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt .
+.\.venv\Scripts\aoa.exe tuf status
 ~~~
 
-The CLI automatically uses the interpreter in `.venv`. You do not need to activate it.
+Activate the virtual environment or use the full executable path for each command.
 
 ### macOS Terminal
 
 ~~~sh
 cd /path/to/registry
 python3.14 -m venv .venv
-.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
-python3.14 aoa.py status
+.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt .
+.venv/bin/aoa tuf status
 ~~~
 
-Replace the example checkout path. Use `python3.14` for `python` if your shell requires it.
+Replace the example checkout path. Activate the environment or use the full executable path.
 The remaining commands are the same on both systems. Adjust storage paths for each computer.
 
 ## Generate signing key pairs
@@ -67,15 +67,15 @@ Run one command per offline custodian. Replace the example path with the actual 
 For example, use `"E:\AOA"` on Windows or `"/Volumes/AOA-A/Keys"` on macOS.
 
 ~~~text
-python aoa.py generate root-a --private-dir "<device A>"
-python aoa.py generate root-b --private-dir "<device B>"
-python aoa.py generate root-c --private-dir "<device C>"
+aoa tuf generate root-a --private-dir "<device A>"
+aoa tuf generate root-b --private-dir "<device B>"
+aoa tuf generate root-c --private-dir "<device C>"
 ~~~
 
 On a separate administration computer, create the three publication pairs.
 
 ~~~text
-python aoa.py generate online --private-dir "<online key directory>"
+aoa tuf generate online --private-dir "<online key directory>"
 ~~~
 
 Each command writes private key files in the selected directory.
@@ -87,7 +87,7 @@ Use `--public-dir` to select a separate exchange directory.
 To recover a missing public key file from an existing private key file, use the following command.
 
 ~~~text
-python aoa.py public root-a --private-dir "<device A>"
+aoa tuf public root-a --private-dir "<device A>"
 ~~~
 
 The commands refuse to overwrite files. If generation stops, check both directories before you retry.
@@ -100,9 +100,9 @@ Use individual roles for missing online pairs. The names are `targets`, `snapsho
 3. Create the unsigned public document.
 
 ~~~text
-python aoa.py status
-python aoa.py init
-python aoa.py status
+aoa tuf status
+aoa tuf init
+aoa tuf status
 ~~~
 
 The coordinator now has `roots/1.root.json`. It has zero signatures.
@@ -119,8 +119,8 @@ The digest stays the same when a custodian adds a signature.
 8. Return the signed document to the coordinator.
 
 ~~~text
-python aoa.py sign "<device A>/root-a.key"
-python aoa.py sign "<device B>/root-b.key"
+aoa tuf sign "<device A>/root-a.key"
+aoa tuf sign "<device B>/root-b.key"
 ~~~
 
 Each command updates the same document. Do not sign independent copies.
@@ -131,7 +131,7 @@ Use `--roots` to select a different directory for the complete public history.
 Run this command on the coordinator computer and on independent trusted computers during the first ceremony.
 
 ~~~text
-python aoa.py verify --bootstrap
+aoa tuf verify --bootstrap
 ~~~
 
 This command checks the policy and signatures. It cannot prove the identity of the first signers.
@@ -154,7 +154,7 @@ Never put private values in options, chat, Git or workflow logs.
 For all later checks, use the original trusted fingerprint.
 
 ~~~text
-python aoa.py verify --pin "<ROOT_PIN>"
+aoa tuf verify --pin "<ROOT_PIN>"
 ~~~
 
 ## Rotate or renew
@@ -164,20 +164,20 @@ Generate the replacement pair with a new private directory and a separate public
 For example, replace root A on its offline device.
 
 ~~~text
-python aoa.py generate root-a --private-dir "<new device>" --public-dir work/next
+aoa tuf generate root-a --private-dir "<new device>" --public-dir work/next
 ~~~
 
 Give only the new `root-a.pub` to the coordinator. Put it in the coordinator's `work/next/` directory.
 
 ~~~text
-python aoa.py rotate --pin "<ROOT_PIN>" --replace root-a --public-dir work/next
+aoa tuf rotate --pin "<ROOT_PIN>" --replace root-a --public-dir work/next
 ~~~
 
 For a working key change, use the corresponding online role on the administration computer.
 For a renewal without any key changes, use this command instead of a replacement.
 
 ~~~text
-python aoa.py rotate --pin "<ROOT_PIN>" --renew
+aoa tuf rotate --pin "<ROOT_PIN>" --renew
 ~~~
 
 The tool creates the next numbered document. Keep the complete history on each signing computer.

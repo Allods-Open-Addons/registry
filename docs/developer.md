@@ -77,8 +77,8 @@ Run the commands in the registry directory after the clone operation.
 git clone https://github.com/Allods-Open-Addons/registry.git
 Set-Location registry
 py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
-.\.venv\Scripts\python.exe registry.py check examples/minimal/addon-manifest.json
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt .
+.\.venv\Scripts\python.exe -m aoa registry check examples/minimal/addon-manifest.json
 ~~~
 
 1. Replace the example paths in the next command.
@@ -86,7 +86,7 @@ py -3.14 -m venv .venv
 3. Run the command.
 
 ~~~powershell
-.\.venv\Scripts\python.exe registry.py check ../ExampleAddon/addon-manifest.json --tag v1.0.0 --package ../ExampleAddon/out/ExampleAddon.zip
+.\.venv\Scripts\python.exe -m aoa registry check ../ExampleAddon/addon-manifest.json --tag v1.0.0 --package ../ExampleAddon/out/ExampleAddon.zip
 ~~~
 
 The command checks the manifest and the package structure.

@@ -53,13 +53,13 @@ Do not mount all three devices on one computer.
 
 ~~~powershell
 # Custodian A
-& $py keygen.py 'E:\AOA\root-a.key'
+& $py -m aoa keygen 'E:\AOA\root-a.key'
 
 # Custodian B
-& $py keygen.py 'F:\AOA\root-b.key'
+& $py -m aoa keygen 'F:\AOA\root-b.key'
 
 # Custodian C
-& $py keygen.py 'G:\AOA\root-c.key'
+& $py -m aoa keygen 'G:\AOA\root-c.key'
 ~~~
 
 1. Stop if a command fails. The tool refuses an existing file or a path in this checkout.
@@ -74,7 +74,7 @@ The public key is a function of the private key. Do not create a second pair to 
 Use the same command for any of the six private key files.
 
 ~~~powershell
-& $py keygen.py --public-only 'E:\AOA\root-a.key'
+& $py -m aoa keygen --public-only 'E:\AOA\root-a.key'
 ~~~
 
 Compare the output with the recorded public value. This command leaves the file unchanged.
@@ -88,9 +88,9 @@ Use a separate trusted administration computer. Keep root private key files offl
 Use a different private key file for each online role.
 
 ~~~powershell
-$t = & $py keygen.py 'H:\AOA\targets.key'
-$s = & $py keygen.py 'H:\AOA\snapshot.key'
-$ts = & $py keygen.py 'H:\AOA\timestamp.key'
+$t = & $py -m aoa keygen 'H:\AOA\targets.key'
+$s = & $py -m aoa keygen 'H:\AOA\snapshot.key'
+$ts = & $py -m aoa keygen 'H:\AOA\timestamp.key'
 ~~~
 
 The three variables contain public values. Transfer these values to the coordinator.
@@ -116,8 +116,8 @@ $ts = Read-Host 'Public timestamp'
 
 ~~~powershell
 New-Item -ItemType Directory -Path roots
-& $py trust.py create 1 roots/1.root.json $r1 $r2 $r3 $t $s $ts
-& $py trust.py show roots/1.root.json
+& $py -m aoa trust create 1 roots/1.root.json $r1 $r2 $r3 $t $s $ts
+& $py -m aoa trust show roots/1.root.json
 ~~~
 
 The `show` command displays public keys and the SHA-256 digest of the signed content.
@@ -131,8 +131,8 @@ Use the local path of the public document and the local private key path.
 
 ~~~powershell
 # Example for custodian A. Custodian B uses the signed file and the B key.
-& $py trust.py show roots/1.root.json
-& $py trust.py sign roots/1.root.json 'E:\AOA\root-a.key'
+& $py -m aoa trust show roots/1.root.json
+& $py -m aoa trust sign roots/1.root.json 'E:\AOA\root-a.key'
 ~~~
 
 1. Calculate the SHA-256 fingerprint of the final signed bytes.
@@ -143,7 +143,7 @@ Use the local path of the public document and the local private key path.
 
 ~~~powershell
 $pin = (Get-FileHash roots/1.root.json -Algorithm SHA256).Hash.ToLowerInvariant()
-& $py trust.py check roots $pin
+& $py -m aoa trust check roots $pin
 ~~~
 
 Do not change whitespace or append a newline. Keep each root version permanently.
@@ -175,7 +175,7 @@ Load the original fingerprint from the independent trusted record.
 
 ~~~powershell
 $pin = Read-Host 'Trusted ROOT_PIN'
-& $py trust.py check roots $pin
+& $py -m aoa trust check roots $pin
 ~~~
 
 Stop if verification fails. The commands below require a valid current root.
@@ -189,14 +189,14 @@ The folder must contain only approved root versions before you start.
 2. Send only the public output to the coordinator.
 
 ~~~powershell
-& $py keygen.py 'H:\AOA\targets-v2.key'
+& $py -m aoa keygen 'H:\AOA\targets-v2.key'
 ~~~
 
 On the coordinator computer, replace the public key for the selected role.
 
 ~~~powershell
 $newTargets = Read-Host 'New public targets key'
-& $py trust.py rotate roots $pin --replace targets $newTargets
+& $py -m aoa trust rotate roots $pin --replace targets $newTargets
 ~~~
 
 Use `snapshot` or `timestamp` for the other roles.
@@ -212,14 +212,14 @@ For example, retire A and keep B and C.
 2. Transfer only the new public output to the coordinator.
 
 ~~~powershell
-& $py keygen.py 'E:\AOA\root-a-v2.key'
+& $py -m aoa keygen 'E:\AOA\root-a-v2.key'
 ~~~
 
 On the coordinator computer, replace the public value in slot A.
 
 ~~~powershell
 $newA = Read-Host 'New public root A'
-& $py trust.py rotate roots $pin --replace root-a $newA
+& $py -m aoa trust rotate roots $pin --replace root-a $newA
 ~~~
 
 The root slot names are `root-a`, `root-b` and `root-c`.
@@ -231,7 +231,7 @@ Keep root private keys out of GitHub, including the new key.
 ### Renew expiration without a key change
 
 ~~~powershell
-& $py trust.py rotate roots $pin --renew
+& $py -m aoa trust rotate roots $pin --renew
 ~~~
 
 This command keeps all six keys. Follow the same approval procedure.
@@ -247,13 +247,13 @@ This command keeps all six keys. Follow the same approval procedure.
 
 ~~~powershell
 # Each custodian checks the content before signing. Example for B.
-& $py trust.py show roots/2.root.json
-& $py trust.py sign roots/2.root.json 'F:\AOA\root-b.key'
+& $py -m aoa trust show roots/2.root.json
+& $py -m aoa trust sign roots/2.root.json 'F:\AOA\root-b.key'
 # C checks the copy from B and signs it on a separate computer.
-& $py trust.py show roots/2.root.json
-& $py trust.py sign roots/2.root.json 'G:\AOA\root-c.key'
+& $py -m aoa trust show roots/2.root.json
+& $py -m aoa trust sign roots/2.root.json 'G:\AOA\root-c.key'
 # The coordinator checks the final file.
-& $py trust.py check roots $pin
+& $py -m aoa trust check roots $pin
 if ($LASTEXITCODE -ne 0) { throw 'Root verification failed' }
 $current = (Get-FileHash roots/2.root.json -Algorithm SHA256).Hash.ToLowerInvariant()
 ~~~

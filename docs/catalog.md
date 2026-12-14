@@ -50,7 +50,7 @@ Check the list and the actual game directory before each installation or update.
 4. Run this command for a first check.
 
 ~~~powershell
-.\.venv\Scripts\python.exe registry.py verify $trusted
+.\.venv\Scripts\python.exe -m aoa registry verify $trusted
 ~~~
 
 For a later check, add `--last N --previous-digest sha256:HEX` with the last accepted serial and index digest.
