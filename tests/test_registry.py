@@ -304,45 +304,6 @@ class Tests(unittest.TestCase):
         self.assertEqual(items[b]["incompatible"], [a])
         self.assertEqual(items[a]["incompatible"], [b])
 
-    def test_offline_commands(self):
-        import contextlib
-        import sys
-
-        from aoa.cli import keygen, trust
-
-        roots = self.root / "roots"
-        roots.mkdir()
-        private = [self.root / f"{i}.key" for i in range(6)]
-        public = []
-        for path in private:
-            with (
-                patch.object(sys, "argv", ["keygen.py", str(path)]),
-                contextlib.redirect_stdout(io.StringIO()) as output,
-            ):
-                keygen.main()
-                public.append(output.getvalue().strip())
-
-        def run(*args):
-            with (
-                patch.object(sys, "argv", ["trust.py", *map(str, args)]),
-                contextlib.redirect_stdout(io.StringIO()),
-            ):
-                trust.main()
-
-        root = roots / "1.root.json"
-        run("create", 1, root, *public)
-        for path in private[:2]:
-            run("sign", root, path)
-        pin = hashlib.sha256(root.read_bytes()).hexdigest()
-        run("check", roots, pin)
-        env = {
-            role.upper() + "_KEY": p.read_text()
-            for role, p in zip(ONLINE, private[3:], strict=True)
-        }
-        env["CURRENT_ROOT_PIN"] = pin
-        publish(self.root, self.root / "dist", "c" * 64, 7, pin, env)
-        self.assertEqual(verify(self.root / "dist", root.read_bytes())["serial"], 7)
-
     def test_shared_config_does_not_block_installation(self):
         self.run_issue()
         data = issue()

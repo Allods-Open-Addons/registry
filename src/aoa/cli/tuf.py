@@ -1,266 +1,266 @@
-"""Prepare and sign the registry root."""
+"""Run stateless signing operations."""
 
-import argparse
 import hashlib
 import json
-from pathlib import Path
+import os
+import secrets
+import sys
 
-from tuf.api.metadata import Metadata, Root
+from aoa.common import CheckError, check
+from aoa.paths import ROOT
+from aoa.tuf import audit, keys, online
+from aoa.tuf import history as h
+from aoa.tuf.metadata import save_new
 
-from aoa.common import check
-from aoa.paths import ROOT as BASE
-from aoa.tuf import keys, metadata
-from aoa.tuf.rotation import rotate
-from aoa.tuf.signing import sign_file
-from aoa.tuf.verification import chain
-
-PUBLIC = BASE / "work" / "public"
-ROOTS = BASE / "roots"
+from . import arguments, output
 
 
-def exchange(role, value):
-    return dict(role=role, public=value, keyid=keys.public_key(value).keyid)
+def changes(before, after):
+    def fields(md):
+        return md.signed.to_dict() if md else {}
+
+    a, b = fields(before), fields(after)
+    return {
+        k: {"old": a.get(k), "new": b.get(k)}
+        for k in sorted(a.keys() | b.keys())
+        if a.get(k) != b.get(k) and k != "keys"
+    }
 
 
-def read_public(folder, role):
-    file = folder / f"{role}.pub"
-    data = json.loads(file.read_bytes())
-    check(
-        isinstance(data, dict) and data == exchange(role, data.get("public", "")),
-        f"Wrong role or invalid public key in {file}",
-    )
-    return data["public"]
-
-
-def generate(args):
-    roles = metadata.ONLINE if args.role == "online" else [args.role]
-    private = args.private_dir.expanduser().resolve()
-    public = args.public_dir.resolve()
-    check(
-        private.is_dir(), "Select an existing private directory on an encrypted device."
-    )
-    check(not private.is_relative_to(BASE), "Keep private keys outside the checkout.")
-    check(
-        private != public,
-        "Use separate directories for private keys (.key) and public keys (.pub).",
-    )
-    public.mkdir(parents=True, exist_ok=True)
-    for role in roles:
-        key = private / f"{role}.key"
-        pub = public / f"{role}.pub"
-        if args.command == "public":
-            check(key.is_file(), f"Missing {key}")
+def compare(repo, role, files):
+    if not files:
+        if role == "root":
+            files = h.paths(repo / "roots")[-2:]
         else:
-            check(
-                not key.exists(),
-                f"{key} exists. Use the public command to export the matching public key.",
-            )
-        check(not pub.exists(), f"{pub} exists. Choose a different --public-dir.")
-    for role in roles:
-        key = private / f"{role}.key"
-        pub = public / f"{role}.pub"
-        value = keys.load_or_create(key, args.command == "public")
-        data = exchange(role, value)
-        with pub.open("x", encoding="utf8", newline="\n") as out:
-            json.dump(data, out, indent=2)
-        print(f"{role}   {data['keyid']}")
-        print(
-            "  Private key (.key):",
-            key,
-            "(keep offline)"
-            if role.startswith("root-")
-            else f"(publication secret {role.upper()}_KEY)",
-        )
-        print("  Public key (.pub):", pub, "(give this file to the coordinator)")
+            candidates = (repo / "dist").rglob(role + ".json")
+            versions = {
+                h.parse_document(p.read_bytes(), role).signed.version: p
+                for p in candidates
+            }
+            files = [versions[k] for k in sorted(versions)[-2:]]
+    check(len(files) == 2, "Need two local versions. Supply OLD NEW.")
+    old, new = [h.parse_document(p.read_bytes(), role) for p in files]
+    return dict(old=str(files[0]), new=str(files[1]), changes=changes(old, new))
 
 
-def versions(folder):
-    return sorted(folder.glob("*.root.json"), key=lambda f: int(f.name.split(".")[0]))
+def key_source(repo, a):
+    if a.key:
+        return keys.unlock(keys.private_path(repo, a.key), output.password, a.role)
+    check(a.key_env.isidentifier(), "Expected an environment variable name")
+    value = os.getenv(a.key_env)
+    if not value:
+        raise OSError("Signer unavailable")
+    return keys.signer(value)
 
 
-def inspect_root(folder):
-    files = versions(folder)
-    check(files, "No root yet. Collect all six public keys (.pub) and run init.")
-    file = files[-1]
-    md = Metadata.from_file(str(file))
+def root_action(repo, a):
+    path = a.document.absolute()
+    check(not path.is_symlink(), "Invalid document path")
+    path = path.resolve()
+    original = path.read_bytes()
+    signing = a.action == "sign"
+    records = h.history(path.parent, path, pending=signing)
+    current = records[-1]
     check(
-        isinstance(md.signed, Root)
-        and file.name == f"{len(files)}.root.json"
-        and md.signed.version == len(files),
-        "Check the numbered root history.",
+        current.md.to_bytes() == h.parse_document(original, "root").to_bytes(),
+        "Root changed during review",
     )
-    root_keys = metadata.slots(md)
-    digest = hashlib.sha256(md.signed_bytes).hexdigest()
-    print("Public trust document:", file)
-    print("Expires:", md.signed.expires)
-    for role, key in root_keys.items():
-        print(f"  {role:10} {key.keyid}")
-    print("Content SHA-256 (compare before signing):", digest)
-    groups = {"proposed": md}
-    if len(files) > 1:
-        groups["previous"] = Metadata.from_file(str(files[-2]))
-    allowed = set()
-    for label, doc in groups.items():
-        metadata.policy(doc, len(files) - (label == "previous"))
-        ids = doc.signed.roles["root"].keyids
-        allowed.update(ids)
-        count = 0
-        for kid in ids:
-            if kid in md.signatures:
-                doc.signed.keys[kid].verify_signature(
-                    md.signatures[kid], md.signed_bytes
-                )
-                count += 1
-        print(f"Valid {label} root signatures: {count} of 2 required")
-    check(set(md.signatures) <= allowed, "Unknown root signer")
-    return file, md, digest, allowed
+    if not signing:
+        return dict(current.report(), file_sha256=hashlib.sha256(original).hexdigest())
+    check(not current.approved, "Root already approved")
+    check(not current.md.signed.is_expired(), "Expired root")
+    previous = records[-2].md if len(records) > 1 else None
+    signer = key_source(repo, a)
+    kid = signer.public_key.keyid
+    check(kid not in current.md.signatures, "Duplicate signer")
+    check(
+        any(
+            kid in item.signed.roles["root"].keyids
+            for item in (previous, current.md)
+            if item
+        ),
+        "Unauthorized signer",
+    )
+    output.confirm(
+        dict(current.report(), signer=kid, changes=changes(previous, current.md))
+    )
+    current.md.sign(signer, append=True)
+    result = h.assess(path, current.md, previous)
 
+    def validate(data):
+        record = h.assess(path, h.parse_document(data, "root"), previous)
+        check(record.report() == result.report(), "Root write failed")
 
-def status(args):
-    if versions(args.roots):
-        inspect_root(args.roots)
-        print("Use verify to check the chain against a trusted fingerprint.")
-        return
-    print("Public keys (.pub) in", args.public_dir)
-    missing = []
-    for role in metadata.SLOTS:
-        if (args.public_dir / f"{role}.pub").is_file():
-            print(
-                f"  {role + '.pub':16} {keys.public_key(read_public(args.public_dir, role)).keyid}"
-            )
-        else:
-            missing.append(role)
-            print(f"  {role + '.pub':16} missing")
-    print(
-        "Place the missing public keys here. Keep private keys (.key) outside the repository.\nFor a new key pair, run: aoa tuf generate --help"
-        if missing
-        else "Next: aoa tuf init"
+    keys.replace(path, current.md.to_bytes(), original, validate)
+    return dict(
+        result.report(),
+        next="Verify the signed root"
+        if result.approved
+        else "Pass this file to another root custodian",
     )
 
 
-def run(argv=None):
-    parser = argparse.ArgumentParser(
-        prog="aoa tuf",
-        description=__doc__,
-        epilog="Start with status. Use COMMAND --help for options.",
-    )
-    sub = parser.add_subparsers(dest="command")
-    defaults = argparse.ArgumentParser(add_help=False)
-    defaults.add_argument(
-        "--public-dir",
-        type=Path,
-        default=PUBLIC,
-        help="Directory for public keys (.pub). Default: work/public",
-    )
-    roots = argparse.ArgumentParser(add_help=False)
-    roots.add_argument(
-        "--roots", type=Path, default=ROOTS, help="Public root history (default: roots)"
-    )
-    for cmd, help_text in [
-        ("generate", "Generate a signing key pair (.key and .pub)"),
-        ("public", "Export the public key (.pub) from an existing private key (.key)"),
-    ]:
-        p = sub.add_parser(cmd, parents=[defaults], help=help_text)
-        p.add_argument(
-            "role",
-            choices=(*metadata.SLOTS, "online"),
-            help="online selects targets, snapshot and timestamp",
-        )
-        p.add_argument(
-            "--private-dir",
-            type=Path,
-            required=True,
-            help="Directory for private signing keys (.key) outside the repository",
-        )
-    sub.add_parser(
-        "status",
-        parents=[defaults, roots],
-        help="List missing public keys or show the latest root",
-    )
-    sub.add_parser(
-        "init",
-        parents=[defaults, roots],
-        help="Combine six public keys into unsigned 1.root.json",
-    )
-    p = sub.add_parser("sign", parents=[roots], help="Add one offline root signature")
-    p.add_argument("key", type=Path, help="Path to the private root file")
-    p.add_argument(
-        "--digest", help="Independently approved SHA-256 of the signed content"
-    )
-    p = sub.add_parser(
-        "verify", parents=[roots], help="Check public root history and report pins"
-    )
-    group = p.add_mutually_exclusive_group(required=True)
-    group.add_argument(
-        "--pin", help="Trusted SHA-256 of the complete signed first root"
-    )
-    group.add_argument(
-        "--bootstrap",
-        action="store_true",
-        help="First ceremony only. Compare output independently.",
-    )
-    p = sub.add_parser(
-        "rotate", parents=[roots, defaults], help="Prepare the next public root"
-    )
-    p.add_argument("--pin", required=True)
-    group = p.add_mutually_exclusive_group(required=True)
-    group.add_argument("--replace", nargs="+", choices=metadata.SLOTS)
-    group.add_argument("--renew", action="store_true")
-    args = parser.parse_args(argv)
-    if args.command is None:
-        parser.print_help()
-        return
-    if args.command in ("generate", "public"):
-        generate(args)
-        return
-    folder = args.roots.resolve()
-    if args.command == "status":
-        status(args)
-    elif args.command == "init":
-        check(not versions(folder), "Root history exists. Use rotate.")
-        public_keys = [
-            keys.public_key(read_public(args.public_dir, role))
-            for role in metadata.SLOTS
-        ]
-        folder.mkdir(parents=True, exist_ok=True)
-        metadata.save_new(
-            folder / "1.root.json", metadata.root_document(1, public_keys)
-        )
-        inspect_root(folder)
-    elif args.command == "sign":
-        file, _, digest, allowed = inspect_root(folder)
-        check(
-            not args.key.resolve().is_relative_to(BASE),
-            "Keep private keys outside this checkout.",
-        )
-        check(
-            keys.signer(args.key.read_bytes()).public_key.keyid in allowed,
-            "This key is not an authorized root key.",
-        )
-        expected = (
-            args.digest
-            or input("Enter the independently approved content SHA-256: ").strip()
-        )
-        check(expected.lower() == digest, "Content digest mismatch")
-        sign_file(file, args.key, digest)
-        print("Signed. Transfer this updated public document to the next custodian.")
-        inspect_root(folder)
-    elif args.command == "rotate":
-        replacements = [
-            (r, read_public(args.public_dir, r)) for r in args.replace or []
-        ]
-        rotate(folder, args.pin.lower(), replacements)
-        inspect_root(folder)
+def online_action(repo, a):
+    role = a.role
+    root = h.history(repo / "roots")[-1].md
+    if a.action == "init":
+        path = repo / "dist" / (role + ".json")
+        md = online.prepare(role, path.parent, root, getattr(a, "serial", None))
+        save_new(path, md)
     else:
-        if args.bootstrap:
-            check(len(versions(folder)) == 1, "Use --pin after the first ceremony.")
-            pin = hashlib.sha256((folder / "1.root.json").read_bytes()).hexdigest()
-            print(
-                "Initial setup only. Confirm this fingerprint independently before trust."
+        path = a.document.absolute()
+        check(not path.is_symlink(), "Invalid document path")
+        raw = path.read_bytes()
+        md = online.validate(role, raw, path.parent, root, unsigned=a.action == "sign")
+        if a.action == "sign":
+            check(not md.signatures, "Already signed")
+            signer = key_source(repo, a)
+            check(
+                signer.public_key.keyid in root.signed.roles[role].keyids,
+                "Unauthorized signer",
             )
+            md.sign(signer)
+            keys.replace(
+                path,
+                md.to_bytes(),
+                raw,
+                lambda data: online.validate(role, data, path.parent, root),
+            )
+    return dict(
+        document=str(path),
+        version=md.signed.version,
+        expires=md.signed.expires.isoformat(),
+        signers=list(md.signatures),
+        required=1,
+        approved=bool(md.signatures),
+        scope=h.SCOPE,
+    )
+
+
+def proposal(repo, a, index, records):
+    folder = repo / "roots"
+    check(folder.resolve().is_relative_to(repo), "Unsafe root directory")
+    extra = {}
+    if a.action == "init":
+        check(not records, "Root history already exists")
+        md = h.initialize(index)
+    else:
+        check(
+            records and records[-1].approved,
+            "Need an approved root with no pending successor",
+        )
+        previous = records[-1].md
+        if a.action == "renew":
+            md = h.successor(previous, a.expires)
         else:
-            pin = args.pin.lower()
-        _, files = chain(folder, pin)
-        inspect_root(folder)
-        print("ROOT_PIN=" + pin)
-        print("CURRENT_ROOT_PIN=" + hashlib.sha256(files[-1].read_bytes()).hexdigest())
+            old = keys.find_id(index, a.keyid, a.role)
+            check(h.memberships(previous).get(old) == a.role, "Inactive key")
+            key, extra = keys.generate(repo, a.role, a.out, output.new_password)
+            md = h.successor(previous, old=old, new=key)
+    folder.mkdir(exist_ok=True)
+    path = folder / f"{md.signed.version}.root.json"
+    try:
+        save_new(path, md)
+    except OSError as exc:
+        if extra:
+            raise CheckError(
+                f"Pair saved at {extra['private']} and {extra['public']}. Could not create {path}."
+            ) from exc
+        raise
+    return dict(
+        extra,
+        document=str(path),
+        version=md.signed.version,
+        approved=False,
+        next=f'aoa tuf root sign "{path}" --key FILE',
+    )
+
+
+def execute(a, repo):
+    role, cmd = a.role, a.action
+    if a.dry_run:
+        return dict(
+            dry_run=True,
+            operation=cmd,
+            inputs={
+                k: str(v)
+                for k, v in vars(a).items()
+                if k
+                in (
+                    "out",
+                    "document",
+                    "private",
+                    "keyid",
+                    "serial",
+                    "expires",
+                    "remote",
+                )
+            },
+        )
+    if cmd in ("status", "audit"):
+        return audit.inspect(repo, cmd == "audit", a.remote)
+    if cmd == "generate":
+        return keys.generate(repo, role, a.out, output.new_password)[1]
+    if cmd == "public":
+        key = keys.unlock(keys.private_path(repo, a.private), output.password, role)
+        return keys.export(repo, role, key, a.out)
+    if cmd == "passwd":
+        return dict(
+            keyid=keys.passwd(
+                keys.private_path(repo, a.private), output.password, output.new_password
+            )
+        )
+    if cmd == "diff":
+        return compare(repo, role, a.files)
+    if cmd in ("sign", "verify") or (cmd == "init" and role != "root"):
+        return root_action(repo, a) if role == "root" else online_action(repo, a)
+    index = keys.inventory(repo)
+    records = h.history(repo / "roots", pending=True)
+    all_keys = h.describe_keys(index, records)
+    if cmd == "check":
+        key = keys.unlock(keys.private_path(repo, a.private), output.password)
+        challenge = secrets.token_bytes(32)
+        key.public_key.verify_signature(key.sign(challenge), challenge)
+        kid = key.public_key.keyid
+        return next(
+            (row for row in all_keys if row["keyid"] == kid),
+            dict(state="Unknown", keyid=kid),
+        )
+    if cmd == "list":
+        return {
+            "keys": [row for row in all_keys if role is None or row["role"] == role]
+        }
+    if cmd == "info":
+        kid = keys.find_id(index, a.keyid, role)
+        return dict(
+            next(row for row in all_keys if row["keyid"] == kid),
+            public=index[kid][1].to_dict(),
+        )
+    return proposal(repo, a, index, records)
+
+
+def run(argv, repo=ROOT):
+    a = arguments.parse(argv)
+    try:
+        result = execute(a, repo)
+        if a.role:
+            result.setdefault("role", a.role)
+        print(json.dumps(result) if a.json else output.render(result))
+    except (Exception, KeyboardInterrupt) as exc:
+        code = (
+            3 if isinstance(exc, (OSError, EOFError, KeyboardInterrupt, Warning)) else 1
+        )
+        message = (
+            "Input or service unavailable"
+            if code == 3
+            else "Invalid key, signature or metadata"
+        )
+        if isinstance(exc, CheckError):
+            message = str(exc)
+        if isinstance(exc, FileNotFoundError):
+            message = "File not found"
+        error = {"role": a.role, "operation": a.action, "error": message}
+        if hasattr(a, "document"):
+            error["document"] = str(a.document)
+        print(json.dumps(error) if a.json else output.render(error), file=sys.stderr)
+        raise SystemExit(code) from None

@@ -12,7 +12,7 @@ from tuf.ngclient.fetcher import FetcherInterface
 
 from aoa.common import check
 
-from .metadata import policy
+from .history import assess, parse_document
 
 
 def chain(folder, pin):
@@ -23,11 +23,12 @@ def chain(folder, pin):
         check(path.name == f"{v}.root.json", "Missing root version")
         if v == 1:
             check(hashlib.sha256(data).hexdigest() == pin, "Bootstrap pin mismatch")
-        md = Metadata.from_bytes(data)
-        policy(md, v)
+        md = parse_document(data, "root")
+        check(md.signed.version == v, "Root version mismatch")
         if previous:
             previous.signed.verify_delegate("root", md.signed_bytes, md.signatures)
         md.signed.verify_delegate("root", md.signed_bytes, md.signatures)
+        assess(path, md, previous)
         previous = md
     if previous is None:
         raise ValueError("Missing offline root")

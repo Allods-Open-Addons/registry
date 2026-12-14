@@ -9,9 +9,13 @@ SHA = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 TAG = r"v?(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
 
 
+class CheckError(ValueError):
+    pass
+
+
 def check(ok, msg):
     if not ok:
-        raise ValueError(msg)
+        raise CheckError(msg)
 
 
 def digest(data):

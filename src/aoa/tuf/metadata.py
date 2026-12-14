@@ -32,11 +32,16 @@ def policy(md, version):
         isinstance(r, Root) and r.version == version and not r.consistent_snapshot,
         "Invalid root version or layout",
     )
+    check(
+        len(r.keys) == 6 and set(r.roles) == {"root", *ONLINE},
+        "Unexpected keys or roles",
+    )
     ids = []
     for role in ("root", *ONLINE):
         spec = r.roles[role]
         check(
-            (spec.threshold, len(spec.keyids))
+            type(spec.threshold) is int
+            and (spec.threshold, len(spec.keyids))
             == ((2, 3) if role == "root" else (1, 1)),
             "Invalid role policy",
         )
@@ -44,26 +49,13 @@ def policy(md, version):
             k = r.keys[kid]
             check(k.keytype == k.scheme == "ed25519", "Use Ed25519")
             value = bytes.fromhex(k.keyval["public"])
+            canonical = SSlibKey.from_crypto(Ed25519PublicKey.from_public_bytes(value))
             check(
-                SSlibKey.from_crypto(Ed25519PublicKey.from_public_bytes(value)).keyid
-                == kid,
+                canonical.keyid == kid and k.to_dict() == canonical.to_dict(),
                 "Invalid key ID",
             )
             ids.append(value)
     check(len(set(ids)) == 6, "Duplicate role key")
-
-
-SLOTS = ("root-a", "root-b", "root-c", *ONLINE)
-
-
-def slots(md):
-    policy(md, md.signed.version)
-    keys = [
-        md.signed.keys[kid]
-        for role in ("root", *ONLINE)
-        for kid in md.signed.roles[role].keyids
-    ]
-    return dict(zip(SLOTS, keys, strict=True))
 
 
 def save_new(path, md):
