@@ -1,5 +1,7 @@
 # Allods Open Addons Registry
 
+**Test branch.** Start with [Test signing on Windows and macOS](docs/test-signing.md). Use temporary keys only. Never merge this branch.
+
 The registry supplies a signed catalog to Allods Open Addons Manager.
 Each entry identifies one package from a public GitHub release.
 The registry does not install addons or run their scripts.
