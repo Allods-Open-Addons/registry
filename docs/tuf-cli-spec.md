@@ -1,7 +1,6 @@
 # Registry signing CLI integration specification
 
-**Draft 1.0 for implementation review.** The examples specify the proposed interface.
-Use the [current CLI procedure](cli.md) to run the existing code.
+Use the [operator procedure](cli.md) for the first root.
 
 ## Scope
 
@@ -19,15 +18,6 @@ The operators approve the first root independently. The publication job enforces
 The future Manager needs an authenticated initial root and persistent update state. These are separate client requirements.
 
 ## Integration boundaries
-
-| Component | Current implementation | Target |
-| --- | --- | --- |
-| Signing commands | `aoa tuf status` | `aoa tuf` with explicit role subcommands |
-| Public exchange | `work/public/<slot>.pub` outside Git | Tracked `keys/<role>/<keyid>.pub` |
-| Root private key | Raw bytes in Base64 | Encrypted PKCS#8 PEM |
-| Signing | Latest root selected automatically | Explicit document and signer |
-| Root verification | `--bootstrap` or `--pin` | Automatic history discovery and a clear verification scope |
-| Publication | `aoa registry publish` and GitHub Actions | Keep the release layout and independent CI checks |
 
 Reuse the TUF library for signing, serialization and verification.
 Keep the [catalog format](catalog.md) and [addon submission process](developer.md) compatible.
@@ -70,7 +60,7 @@ aoa tuf ROLE public PRIVATE_KEY [--out PATH]
 aoa tuf ROLE list
 aoa tuf ROLE info KEYID
 aoa tuf check PRIVATE_KEY
-aoa tuf ROLE passwd PRIVATE_KEY
+aoa tuf root passwd PRIVATE_KEY
 aoa tuf ROLE rotate KEYID --out PATH
 ~~~
 
@@ -148,7 +138,7 @@ An incomplete release must fail a release audit. Root verification remains avail
 
 Support `--help`, `--version`, `--json`, `--no-color` and `--dry-run` for applicable operations.
 A dry run must not generate secrets or modify files. Use stdout for results and stderr for errors.
-Proposed exit codes are 0 for success, 1 for failed checks, 2 for invalid usage and 3 for unavailable inputs or services.
+The exit codes are 0 for success, 1 for failed checks, 2 for invalid usage and 3 for unavailable inputs or services.
 
 ## Three device acceptance scenario
 

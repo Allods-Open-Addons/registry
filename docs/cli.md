@@ -12,19 +12,6 @@ The Manager needs an independently verified copy of the first signed file.
 An attacker could supply a different first file with valid signatures from the attacker's own keys.
 Never establish initial trust from an unverified download.
 
-~~~text
-Private storage              Public exchange              Git and Manager
-root-a.key      ----->       root-a.pub        --+
-root-b.key      ----->       root-b.pub          |
-root-c.key      ----->       root-c.pub          +--> roots/1.root.json
-targets.key     ----->       targets.pub         |    + signatures from two root keys
-snapshot.key    ----->       snapshot.pub        |
-timestamp.key   ----->       timestamp.pub     --+
-~~~
-
-Each arrow indicates the creation of public data. Keep all private key files outside Git.
-The CLI does not upload files, change GitHub settings or publish a release.
-
 ## Install once
 
 Use Python 3.14. Open the registry checkout in a terminal.
@@ -54,136 +41,106 @@ python3.14 -m venv .venv
 Replace the example checkout path. Activate the environment or use the full executable path.
 The remaining commands are the same on both systems. Adjust storage paths for each computer.
 
-## Generate signing key pairs
+## Start on three computers
 
-The .key file contains the private key that creates signatures. Keep this key secret.
-The .pub file contains the public verification key, its role and its ID. You can share it.
+Use a reviewed copy of the CLI on each computer.
+Keep the private keys on separate encrypted devices.
+Use one branch for public files. Get the latest revision before each change.
+Do not execute code from the exchange branch on a signing device.
 
-Use separate encrypted devices for A, B and C. Keep their private directories under independent control.
-The CLI does not encrypt the private key files. Base64 is an encoding.
-Use an existing directory outside the checkout for each private location.
+### Mac A
 
-Run one command per offline custodian. Replace the example path with the actual mounted directory.
-For example, use `"E:\AOA"` on Windows or `"/Volumes/AOA-A/Keys"` on macOS.
+1. Connect the first device.
+2. Run the command below.
+3. Enter the new passphrase twice. Keep it separate from the device.
+4. Record the full key ID independently.
+5. Commit only the new file in `keys/root/`. Share the branch.
 
-~~~text
-aoa tuf generate root-a --private-dir "<device A>"
-aoa tuf generate root-b --private-dir "<device B>"
-aoa tuf generate root-c --private-dir "<device C>"
+~~~sh
+aoa tuf root generate --out /Volumes/A/root-a.key
 ~~~
 
-On a separate administration computer, create the three publication pairs.
+### Mac B
 
-~~~text
-aoa tuf generate online --private-dir "<online key directory>"
+Get the branch. Repeat the procedure with a different device and passphrase.
+
+~~~sh
+aoa tuf root generate --out /Volumes/B/root-b.key
 ~~~
 
-Each command writes private key files in the selected directory.
-It writes the matching public key files in `work/public/` in that checkout.
-Keep encrypted recovery copies. Send only the .pub files to the coordinator.
-Compare the displayed key IDs through an independent authenticated channel.
-Use `--public-dir` to select a separate exchange directory.
+### Windows
 
-To recover a missing public key file from an existing private key file, use the following command.
+Get both public keys. Use a separate device for Root C.
+Use protected temporary storage for the three online keys.
+The online files contain unencrypted Base64 credentials. Do not display their contents.
 
-~~~text
-aoa tuf public root-a --private-dir "<device A>"
-~~~
-
-The commands refuse to overwrite files. If generation stops, check both directories before you retry.
-Use individual roles for missing online pairs. The names are `targets`, `snapshot` and `timestamp`.
-
-## Assemble and sign the first document
-
-1. Collect all six .pub files in the coordinator's `work/public/` directory.
-2. Check the six role names and key IDs against the independent records.
-3. Create the unsigned public document.
-
-~~~text
-aoa tuf status
-aoa tuf init
+~~~powershell
+aoa tuf root generate --out E:\AOA\root-c.key
+aoa tuf targets generate --out H:\AOA\targets.key
+aoa tuf snapshot generate --out H:\AOA\snapshot.key
+aoa tuf timestamp generate --out H:\AOA\timestamp.key
+aoa tuf list
+aoa tuf root init
 aoa tuf status
 ~~~
 
-The coordinator now has `roots/1.root.json`. It has zero signatures.
-The content digest identifies the exact signing proposal. Approve it through an independent channel.
-The digest stays the same when a custodian adds a signature.
+Check all six IDs against the independent records.
+Share only the new public files under `keys/` and `roots/1.root.json`.
+The initial document has an empty `signatures` array.
 
-1. Send the public document to A. Put it in the offline checkout under `roots/`.
-2. Check the public key IDs, expiration and proposed version.
-3. Run the first command below on A's computer.
-4. Enter the independently approved content digest at the prompt.
-5. Transfer the updated document to B. Keep A's signature.
-6. Repeat the checks on B's computer.
-7. Run the second command and enter the same approved digest.
-8. Return the signed document to the coordinator.
+### Sign in sequence
 
-~~~text
-aoa tuf sign "<device A>/root-a.key"
-aoa tuf sign "<device B>/root-b.key"
+1. On Mac A, get the proposal.
+2. Run the first command below. Check the six IDs, thresholds and expiration.
+3. Record the content SHA-256. Type `yes` only if all checks pass.
+4. Share the updated root file. Expect one signature and pending approval.
+5. On Mac B, get the file with the first signature.
+6. Run the second command. Compare the content SHA-256 with the value from A.
+7. Check the signer and all role assignments. Confirm the operation.
+8. Share the same file again. Expect two signatures.
+
+~~~sh
+# Mac A
+aoa tuf root sign roots/1.root.json --key /Volumes/A/root-a.key
+# Mac B
+aoa tuf root sign roots/1.root.json --key /Volumes/B/root-b.key
 ~~~
 
-Each command updates the same document. Do not sign independent copies.
-Use `--roots` to select a different directory for the complete public history.
+Each signature covers the canonical bytes of the `signed` object.
+The CLI adds `{"keyid":"…","sig":"…"}` to `signatures` in the same file.
+The content digest stays the same. The complete file digest changes after each signature.
 
-## Establish trust
+### Verify on Windows
 
-Run this command on the coordinator computer and on independent trusted computers during the first ceremony.
+Get the file with both signatures. Run the command below.
 
-~~~text
-aoa tuf verify --bootstrap
+~~~powershell
+aoa tuf root verify roots/1.root.json
 ~~~
 
-This command checks the policy and signatures. It cannot prove the identity of the first signers.
-Compare the final fingerprints independently. Stop if any fingerprint differs.
-The final file fingerprint includes the signatures. It differs from the content digest used for signing.
+No private key is necessary. Check the complete file SHA-256 on a second trusted computer.
+Use the approved file digest to [configure publication](keys.md#configure-publication).
+Verification checks the supplied history. It cannot identify a complete replacement of that history.
 
-| Output | Destination |
+## Check the registry
+
+| Command | Result |
 | --- | --- |
-| Signed `roots/1.root.json` | Commit to registry Git. Give the verified copy to the Manager developer for embedding. |
-| `ROOT_PIN` | Permanent independent record and GitHub environment variable |
-| `CURRENT_ROOT_PIN` | GitHub environment variable for the latest signed root |
-| `targets.key` contents | Environment secret `TARGETS_KEY` |
-| `snapshot.key` contents | Environment secret `SNAPSHOT_KEY` |
-| `timestamp.key` contents | Environment secret `TIMESTAMP_KEY` |
-| Three root private key files | Separate offline custody only |
-| Six .pub files | Local public exchange. Git ignores the default exchange directory. |
+| `aoa tuf status` | Local files, key counts and next action |
+| `aoa tuf list` | Public IDs, roles and states |
+| `aoa tuf root info ID` | Public key data and root versions |
+| `aoa tuf audit` | Git credential scan, root history and complete local release |
+| `aoa tuf audit --remote` | Same checks with the latest GitHub release in temporary storage |
 
-Use the [publication environment](keys.md#configure-publication).
-Never put private values in options, chat, Git or workflow logs.
-For all later checks, use the original trusted fingerprint.
+Use `status --remote` to see the remote source and missing files.
+Before the first release, use `root verify`. A release audit fails if a required file is absent.
+The Git scan checks tracked files and the index for common credential patterns.
+It cannot detect every password or inspect previous commits.
 
-~~~text
-aoa tuf verify --pin "<ROOT_PIN>"
-~~~
+Use `--json` for structured results. Prompts and errors go to stderr.
+Use `--dry-run` to display the selected operation without executing it.
+Use `--no-color` for plain text. All output is plain by default.
+Exit codes are 0 for success, 1 for failed checks, 2 for usage errors and 3 for unavailable inputs or services.
+A successful signing operation can leave a document pending. Check `approved` before use.
 
-## Rotate or renew
-
-Pause publication. Check the current history with the original fingerprint.
-Generate the replacement pair with a new private directory and a separate public exchange directory.
-For example, replace root A on its offline device.
-
-~~~text
-aoa tuf generate root-a --private-dir "<new device>" --public-dir work/next
-~~~
-
-Give only the new `root-a.pub` to the coordinator. Put it in the coordinator's `work/next/` directory.
-
-~~~text
-aoa tuf rotate --pin "<ROOT_PIN>" --replace root-a --public-dir work/next
-~~~
-
-For a working key change, use the corresponding online role on the administration computer.
-For a renewal without any key changes, use this command instead of a replacement.
-
-~~~text
-aoa tuf rotate --pin "<ROOT_PIN>" --renew
-~~~
-
-The tool creates the next numbered document. Keep the complete history on each signing computer.
-Check the changes and sign the latest document with the same `sign` procedure.
-For replacement of A, B and C can sign for both groups.
-For a full change, obtain two old and two new signatures.
-Verify the chain with `verify --pin`. Keep the original `ROOT_PIN`.
-Update `CURRENT_ROOT_PIN` and the affected online secrets.
-Complete the [activation checks](keys.md#approve-and-activate-the-new-root).
+See the [command specification](tuf-cli-spec.md) and [key procedures](keys.md).
