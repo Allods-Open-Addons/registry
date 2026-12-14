@@ -1,8 +1,38 @@
+# Local editors and operating systems
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python environments, caches and build output
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
 .ruff_cache/
-work/
-dist/
-*.key
-*.pem
+.coverage
+.coverage.*
+/htmlcov/
+/build/
+
+# Local exchange, tool caches and generated releases
+/work/
+/dist/
+
+# Local credentials. Public keys and signed root history belong in Git.
 .env
+.env.*
+!.env.example
+*.key
+*.key.*
+*.pem
+*.p12
+*.pfx
+*.pkcs8
+*.p8
+*.kdbx

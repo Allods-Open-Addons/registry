@@ -1,6 +1,16 @@
+# Store source and documentation with LF on all platforms.
 * text=auto eol=lf
-*.png binary
-*.jpg binary
-*.webp binary
-*.bin binary
-*.pak binary
+
+# Preserve signed bytes and hashed snapshots. Keep JSON diffs visible.
+roots/*.root.json -text !eol
+addons/*/files.json -text !eol
+addons/*/resources.json -text !eol
+
+# Images and downloadable packages
+*.png binary !eol
+*.jpg binary !eol
+*.jpeg binary !eol
+*.webp binary !eol
+*.bin binary !eol
+*.pak binary !eol
+*.zip binary !eol
