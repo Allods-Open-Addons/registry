@@ -1,5 +1,6 @@
 """Exercise the public-file handoff without shared private directories."""
 
+import json
 import os
 import subprocess
 import sys
@@ -33,6 +34,41 @@ class InstalledCLI(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertIn("Valid manifest: ExampleAddon", result.stdout)
+
+    def test_root_verification_from_empty_directory(self):
+        from securesystemslib.signer import CryptoSigner
+
+        from aoa.tuf.metadata import root_document
+
+        signers = [CryptoSigner.generate_ed25519() for _ in range(6)]
+        md = root_document(1, [s.public_key for s in signers])
+        executable = Path(sysconfig.get_path("scripts")) / (
+            "aoa.exe" if os.name == "nt" else "aoa"
+        )
+        with tempfile.TemporaryDirectory(prefix="public history ") as folder:
+            doc = Path(folder) / "1.root.json"
+            for signer, expected in zip(signers[:2], (1, 0), strict=True):
+                md.sign(signer, append=True)
+                doc.write_bytes(md.to_bytes())
+                for entry in ([sys.executable, "-m", "aoa"], [str(executable)]):
+                    result = subprocess.run(
+                        [*entry, "tuf", "root", "verify", doc.name, "--json"],
+                        cwd=folder,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                    self.assertEqual(result.returncode, expected, result.stderr)
+                    if expected:
+                        self.assertEqual(result.stdout, "")
+                        self.assertIn(
+                            "Insufficient signatures",
+                            json.loads(result.stderr)["error"],
+                        )
+                    else:
+                        self.assertTrue(json.loads(result.stdout)["approved"])
+                        self.assertEqual(result.stderr, "")
+            self.assertEqual(list(Path(folder).iterdir()), [doc])
 
     def test_subdirectory(self):
         result = subprocess.run(

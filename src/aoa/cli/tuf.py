@@ -82,7 +82,14 @@ def root_action(repo, a):
         "Unauthorized signer",
     )
     output.confirm(
-        dict(current.report(), signer=kid, changes=changes(previous, current.md))
+        dict(
+            current.report(),
+            signer=kid,
+            roles={
+                name: spec.to_dict() for name, spec in current.md.signed.roles.items()
+            },
+            changes=changes(previous, current.md),
+        )
     )
     current.md.sign(signer, append=True)
     result = h.assess(path, current.md, previous)

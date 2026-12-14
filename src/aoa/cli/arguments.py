@@ -1,10 +1,22 @@
 """Command line for registry operators."""
 
 import argparse
+import json
 import re
 from pathlib import Path
 
 from aoa.tuf.keys import ROLES
+
+
+class CommandParser(argparse.ArgumentParser):
+    json_errors = False
+
+    def error(self, message):
+        if getattr(self, "json_errors", False):
+            self.exit(
+                2, json.dumps({"error": "Invalid usage", "command": self.prog}) + "\n"
+            )
+        super().error(message)
 
 
 def duration(value):
@@ -14,7 +26,8 @@ def duration(value):
 
 
 def parse(argv):
-    flags = argparse.ArgumentParser(add_help=False)
+    flags = CommandParser(add_help=False, allow_abbrev=False)
+    flags.json_errors = "--json" in argv
     for name, desc in [
         ("json", "Write JSON"),
         ("no-color", "Use plain text"),
@@ -22,12 +35,22 @@ def parse(argv):
     ]:
         flags.add_argument("--" + name, action="store_true", help=desc)
     options, argv = flags.parse_known_args(argv)
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog="aoa tuf",
         parents=[flags],
         description="Manage public keys and signed metadata in this checkout.",
     )
-    groups = parser.add_subparsers(dest="role", required=True)
+    parser.json_errors = options.json
+
+    def subcommands(parent, dest):
+        def make(**kwargs):
+            child = CommandParser(**kwargs)
+            child.json_errors = options.json
+            return child
+
+        return parent.add_subparsers(dest=dest, required=True, parser_class=make)
+
+    groups = subcommands(parser, "role")
     for cmd in ("status", "audit"):
         groups.add_parser(
             cmd,
@@ -42,9 +65,10 @@ def parse(argv):
         "private", type=Path
     )
     for role in ROLES:
-        subs = groups.add_parser(
-            role, help="Manage " + role + " keys and metadata"
-        ).add_subparsers(dest="action", required=True)
+        subs = subcommands(
+            groups.add_parser(role, help="Manage " + role + " keys and metadata"),
+            "action",
+        )
 
         def command(name, help_text, group=subs):
             return group.add_parser(
