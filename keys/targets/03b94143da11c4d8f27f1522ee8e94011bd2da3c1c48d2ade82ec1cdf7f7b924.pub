@@ -1,0 +1,7 @@
+{
+  "keytype": "ed25519",
+  "keyval": {
+    "public": "fe0d1d6c809aa18044f91c30099af705bc8d8a52ed9e289390edb363a94db259"
+  },
+  "scheme": "ed25519"
+}
