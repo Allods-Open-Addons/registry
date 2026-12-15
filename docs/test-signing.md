@@ -1,6 +1,6 @@
 # Test signing on Windows and macOS
 
-Use this procedure only on `test/tuf-ceremony`. Never merge this branch.
+Use this procedure only on `test/tuf-ceremony`. Never merge this branch into a release branch.
 Use temporary keys. Keep all private files outside Git. Do not change GitHub secrets or publication variables.
 Windows holds Root A and the three online keys. The Mac holds Root B and Root C.
 This arrangement tests the procedure. The Mac alone can approve a root. Use separate devices for production.
