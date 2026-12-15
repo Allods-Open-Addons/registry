@@ -1,83 +1,56 @@
 # Allods Open Addons Registry
 
-The registry supplies a signed catalog to Allods Open Addons Manager.
-Each entry identifies one package from a public GitHub release.
-The registry does not install addons or run their scripts.
-
-For registry signing, start with the [Windows and macOS CLI](docs/cli.md).
-See the [signing CLI specification](docs/tuf-cli-spec.md) for commands and acceptance tests.
+This catalog helps players find and install addons with Allods Open Addons Manager.
+Anyone with a GitHub account can [submit an addon](https://github.com/Allods-Open-Addons/registry/issues/new?template=integration.yml).
+Use a GitHub issue for each request. You do not need to open a pull request.
 
 ## Add your first addon
 
-1. Read the [developer instructions](docs/developer.md).
-2. Copy the [minimal JSON example](examples/minimal/addon-manifest.json) or the [YAML example](examples/complete/addon-manifest.yml).
-3. Change the example data.
-4. Check the manifest and the package.
-5. Publish the release in your repository.
-6. Open the [integration form](https://github.com/Allods-Open-Addons/registry/issues/new?template=integration.yml).
+### 1. Prepare your repository
 
-Do not open a pull request for an addon.
-The registry bot prepares the pull request.
-A reviewer must approve each change.
+Use one public GitHub repository per addon.
+Include the source code and an [accepted open source license](docs/manifest.md#license).
 
-## Select a procedure
+### 2. Add a manifest
 
-| Task | Reference |
-| --- | --- |
-| Change the package | [Update an addon](docs/developer.md#update-an-addon) |
-| Change the text or images | [Change the catalog data](docs/developer.md#change-the-catalog-data) |
-| Remove an entry | [Remove an addon](docs/developer.md#remove-an-addon) |
-| Check a field | [Manifest fields](docs/manifest.md) |
-| Configure GitHub | [Operator instructions](docs/operations.md) |
-| Generate offline keys | [Three root pairs](docs/keys.md#generate-three-offline-root-pairs) |
-| Get a public key again | [Public key recovery](docs/keys.md#recover-a-public-key) |
-| Rotate private and public keys | [Key rotation](docs/keys.md#rotate-keys) |
-| Check a catalog | [Catalog format](docs/catalog.md) |
-| Report a security problem | [Security policy](SECURITY.md) |
+Copy the [minimal JSON example](examples/minimal/addon-manifest.json) or the [annotated YAML example](examples/complete/addon-manifest.yml) to the root of your repository.
+Use only one file. Name it `addon-manifest.json`, `addon-manifest.yml` or `addon-manifest.yaml`.
 
-The examples use fictitious addons. The examples do not add entries to the catalog.
+Replace the example data with your [addon information](docs/manifest.md).
+Set `release.asset` to the exact name of the package you will upload.
+Commit the manifest with the source code, images and documents.
 
-## Repository layout
+### 3. Publish a GitHub release
 
-| Path | Purpose |
-| --- | --- |
-| `src/aoa/cli/` | Parse commands and display results. |
-| `src/aoa/tuf/` | Manage keys, root metadata, signatures, rotation and verification. |
-| `src/aoa/registry/` | Process issues, check installation conflicts, assemble the catalog and verify releases. |
-| `src/aoa/github.py` | Read GitHub responses and release assets. |
-| `src/aoa/manifest.py`, `packages.py`, `resources.py` | Validate manifests and packages. Clean documents and images. |
-| `tests/fixtures/` | Generate test packages and mock GitHub responses. |
-| `schemas/`, `policies/`, `examples/` | Store the registry contracts, policies and examples. |
+1. [Prepare a ZIP or PAK package](docs/developer.md#prepare-the-package).
+2. [Check the manifest and package](docs/developer.md#check-the-files).
+3. Create a release for the commit that contains the manifest. Use a tag such as `v1.0.0` for addon version `1.0.0`.
+4. Attach the package and publish the release. The automatic GitHub source archives cannot replace the package.
 
-Run `aoa --help` or `python -m aoa --help` after installation.
-Use `aoa tuf status` for signing and `aoa registry audit` for catalog checks.
-The source launcher still accepts `python aoa.py status` with the local virtual environment.
-Run registry operations from the checkout or a subdirectory.
-The installed wheel includes the schema for standalone manifest checks.
-Build the wheel under `work/` to keep `dist/` available for catalog publication.
+### 4. Submit the release URL
 
-~~~sh
-python -m pip wheel --no-deps --wheel-dir work/wheels .
-~~~
+Open the [integration form](https://github.com/Allods-Open-Addons/registry/issues/new?template=integration.yml).
+Keep the title prefix. Paste the full release URL into **Release URL** and submit the issue.
 
-## Check a registry change
+Example release URL for a fictitious addon
 
-Use Python 3.14 in a virtual environment. Run the commands from the repository root.
-Install Go for the workflow check. The first run downloads actionlint.
+```text
+https://github.com/example/ExampleAddon/releases/tag/v1.0.0
+```
 
-~~~sh
-python -m pip install --only-binary=:all: -r requirements-dev.txt -e .
-python -m pip check
-python -m ruff check .
-python -m ruff format --check .
-python -m mypy
-go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 -shellcheck="" -pyflakes=""
-python -m unittest
-aoa registry audit
-~~~
+Follow the issue for review comments. If a check fails, [correct the request](docs/developer.md#correct-a-rejected-request).
+After approval and merge, the addon appears in the next published catalog.
 
-The pull request job runs these checks on Ubuntu.
-Use the runtime requirements for publication and offline signing.
+## Change an existing addon
+
+| Task | Form | What to submit |
+| --- | --- | --- |
+| [Publish a new version](docs/developer.md#update-an-addon) | [Update](https://github.com/Allods-Open-Addons/registry/issues/new?template=update.yml) | The new release URL |
+| [Change text, images or links](docs/developer.md#change-the-catalog-data) | [Metadata](https://github.com/Allods-Open-Addons/registry/issues/new?template=metadata.yml) | The full commit URL |
+| [Remove an addon from the catalog](docs/developer.md#remove-an-addon) | [Unpublish](https://github.com/Allods-Open-Addons/registry/issues/new?template=unpublish.yml) | The repository URL and a reason |
+
+Use **Update** for changes to the package, license or configuration directories.
+Keep the installation name unchanged.
 
 ## License
 
