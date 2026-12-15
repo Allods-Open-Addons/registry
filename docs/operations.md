@@ -38,8 +38,11 @@ The workflows skip private repositories. Do not enable paid runners or paid stor
 8. Require the `validate` check and an up-to-date branch.
 9. Cancel previous approvals when a pull request changes.
 10. Block force pushes, branch deletion and bypasses.
-11. Check the first [signed catalog](catalog.md).
-12. Test the issue procedure with a test release before you accept production requests.
+11. Keep the repository variable `CATALOG_PUBLISH_ENABLED` unset during setup.
+12. Verify the approved root, both fingerprints and the publication environment.
+13. Set the repository variable `CATALOG_PUBLISH_ENABLED` to `true` only when ready to publish.
+14. Run **Publish catalog** on main. Check the first [signed catalog](catalog.md).
+15. Test the issue procedure with a test release before you accept production requests.
 
 Use the [developer instructions](developer.md#check-the-files) to install the tools.
 

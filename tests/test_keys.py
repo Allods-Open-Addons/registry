@@ -1,5 +1,6 @@
 """Exercise the CLI with independent temporary storage and no live credentials."""
 
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -11,6 +12,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from aoa.cli import tuf
+from aoa.common import CheckError
+from aoa.registry.publication import publish, verify
 from aoa.tuf import audit, history, keys
 from aoa.tuf.metadata import root_document
 
@@ -299,3 +302,55 @@ class Signing(unittest.TestCase):
         self.call("root", "verify", self.second, code=1)
         self.second.rename(self.root.with_name("3.root.json"))
         self.call("root", "verify", self.root.with_name("3.root.json"), code=1)
+
+    def test_first_catalog_and_online_rotations(self):
+        self.approved()
+        policy = self.repo / "policies/revoked.json"
+        policy.parent.mkdir()
+        policy.write_text("[]")
+        pin = hashlib.sha256(self.root.read_bytes()).hexdigest()
+        roles = keys.ROLES[1:]
+        env = {
+            role.upper() + "_KEY": Path(self.pairs[i]["private"]).read_text()
+            for i, role in enumerate(roles, 3)
+        }
+        env["CURRENT_ROOT_PIN"] = pin
+
+        def release(serial):
+            dist = self.repo / f"catalog-{serial}"
+            publish(self.repo, dist, "a" * 64, serial, pin, env)
+            result = verify(dist, self.root.read_bytes(), serial - 1)
+            self.assertEqual(result["addons"], [])
+            self.assertEqual(result["serial"], serial)
+
+        release(1)
+        for version, role in enumerate(roles, 2):
+            old = self.pairs[version + 1]["keyid"]
+            replacement = self.call(role, "rotate", old, "--out", self.storage)
+            doc = Path(replacement["document"])
+            self.sign(0, doc)
+            self.sign(1, doc)
+            report = self.call("root", "verify", doc)
+            self.assertEqual(report["version"], version)
+            self.assertEqual(self.call(role, "info", old)["state"], "Retired")
+            env[role.upper() + "_KEY"] = Path(replacement["private"]).read_text()
+            with self.assertRaisesRegex(CheckError, "Unexpected current root"):
+                publish(
+                    self.repo,
+                    self.repo / f"stale-{version}",
+                    "a" * 64,
+                    version,
+                    pin,
+                    env,
+                )
+            env["CURRENT_ROOT_PIN"] = report["file_sha256"]
+            with self.assertRaisesRegex(CheckError, "Bootstrap pin mismatch"):
+                publish(
+                    self.repo,
+                    self.repo / f"wrong-{version}",
+                    "a" * 64,
+                    version,
+                    env["CURRENT_ROOT_PIN"],
+                    env,
+                )
+            release(version)

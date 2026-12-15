@@ -1,5 +1,7 @@
 name: Registry checks
 on:
+  push:
+    branches: [security/root-v1]
   pull_request:
     branches: [main]
   workflow_dispatch:

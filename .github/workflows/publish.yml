@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.CATALOG_PUBLISH_ENABLED == 'true'
     environment: publication
     runs-on: ubuntu-24.04
     timeout-minutes: 15
