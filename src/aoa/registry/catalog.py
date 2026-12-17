@@ -36,6 +36,24 @@ def addon_id(number):
     return str(uuid5(NAMESPACE_URL, f"https://api.github.com/repositories/{number}"))
 
 
+def prior_releases(previous, snapshot, release):
+    if not previous:
+        return []
+    history = list(snapshot.get("history", []))
+    old = previous["release"]
+    if old["digest"] != release["digest"]:
+        check(version(old["tag"]) < version(release["tag"]), "Invalid release order")
+        history.append(
+            dict(
+                version=old["version"],
+                asset=old["asset"],
+                digest=old["digest"],
+                fileHashes=snapshot["fileHashes"],
+            )
+        )
+    return history
+
+
 def entries(root):
     result = {}
     urls = set()

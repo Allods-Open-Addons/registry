@@ -11,7 +11,7 @@ from aoa.packages import inspect
 from aoa.paths import ROOT
 from aoa.resources import clean, resources
 
-from .catalog import addon_id, dump, entries, load, revoked, utc
+from .catalog import addon_id, dump, entries, load, prior_releases, revoked, utc
 
 
 def request(issue):
@@ -156,6 +156,9 @@ def prepare(issue, root=ROOT, factory=Source):
             ("changed", files.keys() & before.keys()),
         ]
     }
+    snapshot["history"] = prior_releases(
+        old, load(folder / "resources.json") if old else {}, release
+    )
     snapshot["fileHashes"] = files
     dump(folder / "resources.json", snapshot)
     dump(folder / "files.json", files)

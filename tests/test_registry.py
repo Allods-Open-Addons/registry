@@ -174,10 +174,39 @@ class Tests(unittest.TestCase):
         self.assertIn("<h1>Release</h1>", notes)
         self.assertNotIn("script", notes)
 
+    def test_history(self):
+        self.run_issue()
+        folder = self.root / "addons" / addon_id(42)
+
+        def snapshot():
+            return json.loads((folder / "resources.json").read_bytes())
+
+        original = snapshot()
+        prior = entries(self.root)[addon_id(42)]
+        self.run_issue("Update", "v1.1.0")
+        self.run_issue("Metadata", "a" * 64)
+        history = snapshot()["history"]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["version"], "1.0.0")
+        self.assertEqual(history[0]["fileHashes"], original["fileHashes"])
+        self.assertEqual(history[0]["digest"], prior["release"]["digest"])
+        self.assertNotEqual(snapshot()["fileHashes"], original["fileHashes"])
+        with (
+            patch.object(recheck, "ROOT", self.root),
+            patch.object(recheck, "previous_snapshot", return_value=(None, {})),
+            patch(
+                "aoa.registry.recheck.subprocess.check_output",
+                return_value=f"addons/{addon_id(42)}/entry.json\0".encode(),
+            ),
+            self.assertRaisesRegex(ValueError, "Unapproved release history"),
+        ):
+            recheck.recheck("a" * 64)
+
     def test_package_recheck(self):
         self.run_issue()
         with (
             patch.object(recheck, "ROOT", self.root),
+            patch.object(recheck, "previous_snapshot", return_value=(None, {})),
             patch(
                 "aoa.registry.recheck.subprocess.check_output",
                 return_value=f"addons/{addon_id(42)}/entry.json\0".encode(),
