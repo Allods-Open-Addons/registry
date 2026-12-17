@@ -25,7 +25,12 @@ def issue(kind="Integration", value="v1.0.0", author=123):
     )
 
 
-def package(tag="v1.0.0", prefix="ExampleAddon/", extra=None):
+DEFAULT_MANIFEST = EXAMPLE.read_bytes()
+
+
+def package(
+    tag="v1.0.0", prefix="ExampleAddon/", extra=None, manifest_data=DEFAULT_MANIFEST
+):
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
         z.writestr(
@@ -33,6 +38,8 @@ def package(tag="v1.0.0", prefix="ExampleAddon/", extra=None):
             f"<UIAddon><Name>ExampleAddon</Name><userAddonInfo><version>{tag[1:]}</version></userAddonInfo></UIAddon>",
         )
         z.writestr(zipfile.ZipInfo(prefix + "main.lua"), "-- demo " + tag)
+        if manifest_data is not None:
+            z.writestr(zipfile.ZipInfo(prefix + "addon-manifest.json"), manifest_data)
         if extra:
             z.writestr(*extra)
     return out.getvalue()
@@ -55,7 +62,7 @@ class Fake:
         return "Test license"
 
     def release(self, tag, asset):
-        data = package(tag)
+        data = package(tag, manifest_data=self.files["addon-manifest.json"])
         return data, dict(
             tag=tag,
             version=tag[1:],

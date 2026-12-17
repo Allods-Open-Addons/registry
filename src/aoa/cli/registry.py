@@ -43,7 +43,14 @@ def main(argv=None):
                 "Supply the tag and the correct package",
             )
             print(
-                len(inspect(args.package, m, args.tag)),
+                len(
+                    inspect(
+                        args.package,
+                        m,
+                        args.tag,
+                        source=(args.manifest.name, args.manifest.read_bytes()),
+                    )
+                ),
                 "files",
                 digest(args.package.read_bytes()),
             )

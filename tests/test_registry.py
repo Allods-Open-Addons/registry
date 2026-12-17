@@ -119,8 +119,17 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect(p, m, "v1.0.0")
         m["release"]["asset"] = "ExampleAddon.pak"
-        p.write_bytes(package(prefix="Mods/Addons/ExampleAddon/"))
-        self.assertEqual(len(inspect(p, m, "v1.0.0")), 2)
+        for raw in (None, EXAMPLE.read_bytes()):
+            p.write_bytes(
+                package(prefix="Mods/Addons/ExampleAddon/", manifest_data=raw)
+            )
+            with self.assertRaises(ValueError):
+                inspect(p, m, "v1.0.0")
+        data = json.dumps(m).encode()
+        p.write_bytes(package(prefix="Mods/Addons/ExampleAddon/", manifest_data=data))
+        self.assertEqual(len(inspect(p, m, "v1.0.0")), 3)
+        with self.assertRaises(ValueError):
+            inspect(p, m, "v1.0.0", source=("addon-manifest.json", data + b" "))
         with self.assertRaises(ValueError):
             inspect(p, m, "v1.1.0")
 

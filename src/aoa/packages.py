@@ -7,9 +7,11 @@ from pathlib import Path
 from defusedxml.ElementTree import fromstring
 
 from aoa.common import check, digest, path_ok, version
+from aoa.manifest import FILES, parse
 
 
-def inspect(file, m, tag):
+def inspect(file, m, tag, *, source=None, reviewed=None):
+    embedded = None
     version(tag)
     name = m.get("installName", m["name"])
     base = (
@@ -46,6 +48,22 @@ def inspect(file, m, tag):
                 total <= 150 * 1024**2 and member.file_size <= 16 * 1024**2,
                 "Large content",
             )
+            if rel in FILES:
+                check(embedded is None, "Multiple package manifests")
+                embedded = rel
+                check(member.file_size <= 65536, "Large manifest")
+                raw = z.read(member)
+                if reviewed is not None:
+                    check(reviewed.get(rel) == digest(raw), "Changed package manifest")
+                else:
+                    check(parse(raw, Path(rel).suffix) == m, "Wrong package manifest")
+                if source is not None:
+                    check(
+                        source == (rel, raw),
+                        "Copy the original manifest without changes",
+                    )
+                hashes[rel] = digest(raw)
+                continue
             suffix = Path(rel).suffix.lower()
             check(suffix in {".txt", ".bin", ".xdb", ".lua"}, "Unapproved file type")
             data = z.read(member)
@@ -72,4 +90,5 @@ def inspect(file, m, tag):
         descriptor in hashes and any(p.lower().endswith(".lua") for p in hashes),
         "Incomplete addon",
     )
+    check(embedded is not None, "Missing package manifest")
     return dict(sorted(hashes.items()))

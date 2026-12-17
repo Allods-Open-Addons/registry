@@ -54,7 +54,16 @@ def recheck(base):
             path = Path(d) / "input"
             path.write_bytes(data)
             check(
-                inspect(path, entry["manifest"], r["tag"])
+                inspect(
+                    path,
+                    entry["manifest"],
+                    r["tag"],
+                    reviewed=json.loads(
+                        (ROOT / "addons" / id / "files.json").read_bytes()
+                    )
+                    if entry["manifestCommit"] != r["commit"]
+                    else None,
+                )
                 == json.loads((ROOT / "addons" / id / "files.json").read_bytes()),
                 "File list mismatch",
             )

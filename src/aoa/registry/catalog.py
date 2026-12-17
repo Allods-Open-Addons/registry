@@ -71,6 +71,11 @@ def entries(root):
                 e[key] == digest((p.parent / (key + ".json")).read_bytes()),
                 "Snapshot mismatch",
             )
+        check(
+            load(p.parent / "resources.json").get("fileHashes")
+            == load(p.parent / "files.json"),
+            "Package hashes mismatch",
+        )
         check(e["repository"].lower() not in urls, "Duplicate repository URL")
         urls.add(e["repository"].lower())
         result[id] = e
