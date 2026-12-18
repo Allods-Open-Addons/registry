@@ -38,12 +38,14 @@ ExampleAddon.pak
   Mods/
     Addons/
       ExampleAddon/
+        addon-manifest.json
         AddonDesc.(UIAddon).xdb
         Scripts/
           Main.lua
 
 ExampleAddon.zip
   ExampleAddon/
+    addon-manifest.json
     AddonDesc.(UIAddon).xdb
     Scripts/
       Main.lua
@@ -56,7 +58,17 @@ The value of `userAddonInfo/version` must agree with the tag without the initial
 For example, use `1.0.0` for tag `v1.0.0`.
 
 Include at least one Lua source file.
-Use only Lua source files, XDB files, TXT files and BIN resources.
+Copy the manifest from the root of the tagged repository to the directory that contains the descriptor.
+Keep the same file name and the same bytes. Do not change the line endings.
+Include only one manifest. You can use JSON, YML or YAML.
+For all other files, use only Lua source files, XDB files, TXT files and BIN resources.
+
+Before installation, the client must check the SHA-256 digest of the downloaded package.
+For an installed PAK file or directory, Manager checks the file list and the SHA-256 digest of each file.
+Manager reads the files in the PAK archive without writing them to disk.
+The registry keeps the file digests of previous approved releases.
+Manager uses these digests to identify older versions. It ignores revoked releases.
+Manager does not show a modified installation. Keep configuration files outside the addon directory.
 Do not include executable files, symbolic links, encrypted files or other archives.
 Do not hide the function of a script.
 

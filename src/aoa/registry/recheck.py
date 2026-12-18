@@ -11,7 +11,21 @@ from aoa.github import read_url
 from aoa.packages import inspect
 from aoa.paths import ROOT
 
-from .catalog import entries
+from .catalog import entries, load, prior_releases
+
+
+def previous_snapshot(base, id):
+    git = ["git", "-C", str(ROOT)]
+    folder = f"addons/{id}"
+    if not subprocess.check_output([*git, "ls-tree", base, "--", folder]):
+        return None, {}
+
+    def read(name):
+        return json.loads(
+            subprocess.check_output([*git, "show", f"{base}:{folder}/{name}.json"])
+        )
+
+    return read("entry"), read("resources")
 
 
 def recheck(base):
@@ -42,6 +56,11 @@ def recheck(base):
         if not entry["enabled"]:
             continue
         r = entry["release"]
+        prior, snapshot = previous_snapshot(base, id)
+        actual = load(ROOT / "addons" / id / "resources.json").get("history", [])
+        check(
+            actual == prior_releases(prior, snapshot, r), "Unapproved release history"
+        )
         url = (
             "https://api.github.com/repos/"
             + entry["repository"]
@@ -54,7 +73,16 @@ def recheck(base):
             path = Path(d) / "input"
             path.write_bytes(data)
             check(
-                inspect(path, entry["manifest"], r["tag"])
+                inspect(
+                    path,
+                    entry["manifest"],
+                    r["tag"],
+                    reviewed=json.loads(
+                        (ROOT / "addons" / id / "files.json").read_bytes()
+                    )
+                    if entry["manifestCommit"] != r["commit"]
+                    else None,
+                )
                 == json.loads((ROOT / "addons" / id / "files.json").read_bytes()),
                 "File list mismatch",
             )

@@ -36,6 +36,24 @@ def addon_id(number):
     return str(uuid5(NAMESPACE_URL, f"https://api.github.com/repositories/{number}"))
 
 
+def prior_releases(previous, snapshot, release):
+    if not previous:
+        return []
+    history = list(snapshot.get("history", []))
+    old = previous["release"]
+    if old["digest"] != release["digest"]:
+        check(version(old["tag"]) < version(release["tag"]), "Invalid release order")
+        history.append(
+            dict(
+                version=old["version"],
+                asset=old["asset"],
+                digest=old["digest"],
+                fileHashes=snapshot["fileHashes"],
+            )
+        )
+    return history
+
+
 def entries(root):
     result = {}
     urls = set()
@@ -71,6 +89,11 @@ def entries(root):
                 e[key] == digest((p.parent / (key + ".json")).read_bytes()),
                 "Snapshot mismatch",
             )
+        check(
+            load(p.parent / "resources.json").get("fileHashes")
+            == load(p.parent / "files.json"),
+            "Package hashes mismatch",
+        )
         check(e["repository"].lower() not in urls, "Duplicate repository URL")
         urls.add(e["repository"].lower())
         result[id] = e
@@ -106,6 +129,8 @@ def catalog(root, revision, serial):
         for e in entries(root).values()
         if e["enabled"] and e["release"]["digest"] not in blocked
     ]
+    for entry in visible:
+        entry["release"].pop("downloads", None)
     apply_conflicts(visible)
     now = utc()
     return dict(

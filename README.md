@@ -14,6 +14,7 @@ Include the source code and an [accepted open source license](docs/manifest.md#l
 ### 2. Add a manifest
 
 Copy the [minimal JSON example](examples/minimal/addon-manifest.json) or the [annotated YAML example](examples/complete/addon-manifest.yml) to the root of your repository.
+Copy this file into the release package next to `AddonDesc.(UIAddon).xdb`. Keep its name and contents unchanged.
 Use only one file. Name it `addon-manifest.json`, `addon-manifest.yml` or `addon-manifest.yaml`.
 
 Replace the example data with your [addon information](docs/manifest.md).

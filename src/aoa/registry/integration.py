@@ -6,12 +6,12 @@ from pathlib import Path
 
 from aoa.common import REPO, SHA, check, digest, version
 from aoa.github import Source
-from aoa.manifest import manifest
+from aoa.manifest import FILES, manifest
 from aoa.packages import inspect
 from aoa.paths import ROOT
 from aoa.resources import clean, resources
 
-from .catalog import addon_id, dump, entries, load, revoked, utc
+from .catalog import addon_id, dump, entries, load, prior_releases, revoked, utc
 
 
 def request(issue):
@@ -136,7 +136,8 @@ def prepare(issue, root=ROOT, factory=Source):
         with tempfile.TemporaryDirectory() as temp:
             tmp = Path(temp) / "input"
             tmp.write_bytes(package)
-            files = inspect(tmp, m, ref)
+            filename = next(p for p in FILES if p in src.files)
+            files = inspect(tmp, m, ref, source=(filename, src.get(filename, 65536)))
     check(
         release["digest"] not in {x["digest"] for x in revoked(root)}, "Revoked package"
     )
@@ -155,6 +156,10 @@ def prepare(issue, root=ROOT, factory=Source):
             ("changed", files.keys() & before.keys()),
         ]
     }
+    snapshot["history"] = prior_releases(
+        old, load(folder / "resources.json") if old else {}, release
+    )
+    snapshot["fileHashes"] = files
     dump(folder / "resources.json", snapshot)
     dump(folder / "files.json", files)
     check(

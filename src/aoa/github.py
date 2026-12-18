@@ -163,7 +163,6 @@ class Source:
             + "/"
             + asset,
             updatedAt=r["published_at"],
-            downloads=a["download_count"],
             prerelease=r["prerelease"],
             immutable=r.get("immutable", False),
             notes=(r["body"] or "")[:65536],
