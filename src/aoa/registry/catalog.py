@@ -129,6 +129,8 @@ def catalog(root, revision, serial):
         for e in entries(root).values()
         if e["enabled"] and e["release"]["digest"] not in blocked
     ]
+    for entry in visible:
+        entry["release"].pop("downloads", None)
     apply_conflicts(visible)
     now = utc()
     return dict(

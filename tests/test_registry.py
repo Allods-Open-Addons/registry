@@ -25,6 +25,7 @@ from aoa.registry.catalog import addon_id, catalog, entries
 from aoa.registry.integration import WrongForm, prepare, request
 from aoa.registry.publication import publish, verify
 from aoa.resources import clean, resources
+from aoa.statistics import collect, total
 from aoa.tuf.metadata import ONLINE, root_document
 from aoa.tuf.verification import chain
 from tests.fixtures.addon import EXAMPLE, Fake, issue, package
@@ -41,6 +42,83 @@ class Tests(unittest.TestCase):
 
     def run_issue(self, *args):
         return prepare(issue(*args), self.root, Fake)
+
+    @patch("aoa.statistics.api")
+    def test_download_lifecycle(self, api):
+        self.run_issue()
+        key = addon_id(42)
+        entry = entries(self.root)[key]
+        asset = dict(
+            id=321, name=entry["release"]["asset"], state="uploaded", download_count=17
+        )
+        release = dict(
+            tag_name="v1.0.0",
+            draft=False,
+            assets=[asset, dict(asset, id=7, name="extra.txt")],
+        )
+        api.return_value = [
+            release,
+            dict(release, draft=True, assets=[dict(asset, id=55)]),
+        ]
+        initial = collect(self.root, {}, incremental=True)
+        self.assertEqual(initial["addons"], {key: 17})
+        api.reset_mock()
+        self.assertEqual(
+            collect(self.root, initial, incremental=True)["addons"], {key: 17}
+        )
+        api.assert_not_called()
+        self.run_issue("Update", "v1.1.0")
+        api.return_value = [
+            dict(release, assets=[dict(asset, id=44)]),
+            dict(release, tag_name="v1.1.0", assets=[dict(asset, download_count=3)]),
+        ]
+        updated = collect(self.root, initial, incremental=True)
+        self.assertEqual(updated["addons"], {key: 20})
+        api.return_value[1]["assets"][0]["download_count"] = 4
+        self.assertEqual(
+            collect(self.root, updated, incremental=False)["addons"], {key: 21}
+        )
+        self.run_issue("Unpublish", "End of support")
+        self.assertEqual(collect(self.root, updated, incremental=True)["addons"], {})
+
+    @patch("aoa.statistics.api")
+    def test_download_pagination_and_failure(self, api):
+        self.run_issue()
+        key = addon_id(42)
+        entry = entries(self.root)[key]
+        asset = dict(
+            id=321, name=entry["release"]["asset"], state="uploaded", download_count=5
+        )
+        release = dict(tag_name="v1.0.0", draft=False, assets=[asset])
+        first = [release] + [dict(release, assets=[]) for _ in range(99)]
+        second = [
+            release,
+            dict(
+                release,
+                tag_name="v0.1.0",
+                assets=[dict(asset, id=5, name="Earlier.zip", download_count=7)],
+            ),
+        ]
+        api.side_effect = [first, second]
+        self.assertEqual(total(entry, [dict(version="0.1.0", asset="Earlier.zip")]), 12)
+        self.assertTrue(api.call_args.args[0].endswith("&page=2"))
+        api.side_effect = [first, OSError("offline")]
+        previous = {"addons": {key: 99}}
+        data = collect(self.root, previous, incremental=False)
+        self.assertEqual(data["addons"], {key: 99})
+        self.assertEqual(data["versions"], {})
+        api.side_effect = [[]]
+        self.assertEqual(collect(self.root, {}, incremental=True)["addons"], {})
+
+    def test_catalog_excludes_old_downloads(self):
+        self.run_issue()
+        path = self.root / "addons" / addon_id(42) / "entry.json"
+        entry = json.loads(path.read_bytes())
+        entry["release"]["downloads"] = 123
+        path.write_text(json.dumps(entry))
+        self.assertNotIn(
+            "downloads", catalog(self.root, "a" * 64, 1)["addons"][0]["release"]
+        )
 
     def test_schema(self):
         Draft202012Validator.check_schema(SCHEMA)

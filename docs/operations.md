@@ -126,3 +126,33 @@ aoa registry audit
 
 The pull request job runs these checks on Ubuntu.
 Use the runtime requirements for publication and offline signing.
+
+## Update download counts
+
+The Download statistics workflow runs each day at 02:22 UTC.
+When an entry changes on main, the workflow checks new and updated addons.
+The workflow also checks addons that have no count from a successful run.
+To check all addons now, select **Actions**, **Download statistics**, and
+**Run workflow**. Select the main branch.
+
+The first run creates the statistics branch. Permit the workflow to write
+to this branch. It uses the GitHub token for the job. It does not use the
+publication environment or a signing key.
+
+The branch contains only `downloads.json`. The `addons` object maps each
+addon UUID to its download count. The `versions` object gives the last
+version that the workflow checked successfully in this run or kept from
+an earlier run. The `updatedAt` field gives the time of the run in UTC.
+
+The workflow adds the counts for the package files in all public releases,
+including prereleases. It uses the file name from the version history if
+available. Otherwise, it uses the current package name. It skips drafts,
+other files, and duplicate asset IDs.
+
+If a request fails, the workflow keeps the previous count for that addon.
+If there is no previous count, the workflow omits the addon. Check the
+warnings in the workflow log. If GitHub limits requests, wait for the
+limit to reset. Then run the workflow again.
+
+The catalog does not contain these counts. Use the unsigned file only
+to show download counts and to sort addons.
