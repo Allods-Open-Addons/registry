@@ -1,14 +1,14 @@
 {
   "addedAt": "2026-12-19T09:55:59+00:00",
   "changes": {
-    "added": 682,
-    "changed": 0,
+    "added": 3,
+    "changed": 19,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:118dbf35ceeab45b221b76c11aeddc8742bde50c9d7ac2983346c7d63b42ca2f",
+  "files": "sha256:2a430760084d67450a4374c899a070d0f6a32b8b5f4935f8d9ee71c28137e8bc",
   "id": "153e3216-7383-574b-9bbf-06fabbc13b4f",
-  "issue": 7,
+  "issue": 18,
   "manifest": {
     "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
     "assets": {
@@ -84,25 +84,25 @@
       }
     ]
   },
-  "manifestCommit": "776bc945861363f3255dbad2aecdba056d4ff678",
+  "manifestCommit": "adb62b614b3329cb82922c4687423a58c42973f3",
   "ownerId": 44680085,
   "references": {},
   "release": {
     "asset": "MyContacts.pak",
-    "assetId": 905377720,
-    "commit": "776bc945861363f3255dbad2aecdba056d4ff678",
-    "digest": "sha256:8ebbea9c12f4dde9d80787c18cd9a876c12a54aec54b92730553eb563ce2958b",
+    "assetId": 908178478,
+    "commit": "adb62b614b3329cb82922c4687423a58c42973f3",
+    "digest": "sha256:5e6337751a7b18783b3fd5270e4107e21f62b4bb26d1e6493595d06d4f1c0805",
     "immutable": false,
-    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>MyContacts.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notes": "<ul>\n<li>В карточке игрока появился отдельный рейтинг «Зарубы 3х3» за текущий сезон. Видны очки, место, победы, число боёв и процент побед.</li>\n<li>При обновлении группы и отряда аддон проверяет, что объект участника является игроком, прежде чем запрашивать рейтинг.</li>\n</ul>\n<p>Установка: положите <code>MyContacts.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
     "prerelease": true,
-    "releaseId": 488966536,
-    "size": 351709,
-    "tag": "v0.9.10",
-    "updatedAt": "2026-12-19T09:55:08Z",
-    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.9.10/MyContacts.pak",
-    "version": "0.9.10"
+    "releaseId": 489545088,
+    "size": 353010,
+    "tag": "v0.9.11",
+    "updatedAt": "2026-12-19T23:33:51Z",
+    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.9.11/MyContacts.pak",
+    "version": "0.9.11"
   },
   "repository": "sbulatnikov/MyContacts",
   "repositoryId": 1458806564,
-  "resources": "sha256:b721f96b87339a5e43d17ce7fa1df9f0e2d52409fbc35fb5f1d50c084ef3190e"
+  "resources": "sha256:c11c3f7ee933890ce69340fd5dc701a3b87f70bd6ca62e07f5a056cec4bdebfc"
 }
