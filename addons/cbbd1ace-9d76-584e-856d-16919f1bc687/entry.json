@@ -1,0 +1,108 @@
+{
+  "addedAt": "2026-12-19T09:55:29+00:00",
+  "changes": {
+    "added": 871,
+    "changed": 0,
+    "removed": 0
+  },
+  "enabled": true,
+  "files": "sha256:868a0fcb4e11ab673faef169bac9ea94e0d2d71233f0c38b24bbc641d686f9a2",
+  "id": "cbbd1ace-9d76-584e-856d-16919f1bc687",
+  "issue": 5,
+  "manifest": {
+    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
+    "assets": {
+      "docs": {
+        "readme": "README.md"
+      },
+      "images": {
+        "carousel": [
+          "release/registry/slide-1.png",
+          "release/registry/slide-2.png",
+          "release/registry/slide-3.png"
+        ],
+        "icon": "release/registry/icon.png",
+        "main": "release/registry/cover.png"
+      }
+    },
+    "authors": [
+      {
+        "github": "sbulatnikov",
+        "name": "NoMercy"
+      }
+    ],
+    "changelog": {
+      "ru": "release/changes.md"
+    },
+    "configs": [
+      "RaidPartyLeader"
+    ],
+    "description": {
+      "full": {
+        "ru": "release/description.html"
+      },
+      "short": {
+        "ru": "Сохраняйте состав отряда и собирайте его заново с теми же местами и ролями."
+      }
+    },
+    "license": {
+      "file": "LICENSE",
+      "id": "MIT"
+    },
+    "name": "RaidPartyLeader",
+    "release": {
+      "asset": "RaidPartyLeader.pak"
+    },
+    "schema": {
+      "version": "1.0.0"
+    },
+    "status": "beta",
+    "tags": [
+      {
+        "ru": "группа"
+      },
+      {
+        "ru": "отряд"
+      },
+      {
+        "ru": "приглашения"
+      },
+      {
+        "ru": "готовность"
+      },
+      {
+        "ru": "роли"
+      },
+      {
+        "ru": "состав"
+      },
+      {
+        "ru": "добыча"
+      },
+      {
+        "ru": "лидерство"
+      }
+    ]
+  },
+  "manifestCommit": "140a465b128b5c4f02c46283665c9a95436e9167",
+  "ownerId": 44680085,
+  "references": {},
+  "release": {
+    "asset": "RaidPartyLeader.pak",
+    "assetId": 905376860,
+    "commit": "140a465b128b5c4f02c46283665c9a95436e9167",
+    "digest": "sha256:89cafdd3e480f92fb0d5a949464d56e44c393fe245b46084d80eabb50b348e5c",
+    "immutable": false,
+    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>RaidPartyLeader.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "prerelease": true,
+    "releaseId": 488966413,
+    "size": 461174,
+    "tag": "v0.11.8",
+    "updatedAt": "2026-12-19T09:54:56Z",
+    "url": "https://github.com/sbulatnikov/RaidPartyLeader/releases/download/v0.11.8/RaidPartyLeader.pak",
+    "version": "0.11.8"
+  },
+  "repository": "sbulatnikov/RaidPartyLeader",
+  "repositoryId": 1461971275,
+  "resources": "sha256:2efe09e04949bf443eb7a729cd22e9cdd6b74af9dfbfb92106248b0cf3ea864e"
+}

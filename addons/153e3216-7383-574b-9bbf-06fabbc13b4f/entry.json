@@ -1,0 +1,108 @@
+{
+  "addedAt": "2026-12-19T09:55:59+00:00",
+  "changes": {
+    "added": 682,
+    "changed": 0,
+    "removed": 0
+  },
+  "enabled": true,
+  "files": "sha256:118dbf35ceeab45b221b76c11aeddc8742bde50c9d7ac2983346c7d63b42ca2f",
+  "id": "153e3216-7383-574b-9bbf-06fabbc13b4f",
+  "issue": 7,
+  "manifest": {
+    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
+    "assets": {
+      "docs": {
+        "readme": "README.md"
+      },
+      "images": {
+        "carousel": [
+          "release/registry/slide-1.png",
+          "release/registry/slide-2.png",
+          "release/registry/slide-3.png"
+        ],
+        "icon": "release/registry/icon.png",
+        "main": "release/registry/cover.png"
+      }
+    },
+    "authors": [
+      {
+        "github": "sbulatnikov",
+        "name": "NoMercy"
+      }
+    ],
+    "changelog": {
+      "ru": "release/changes.md"
+    },
+    "configs": [
+      "MyContacts"
+    ],
+    "description": {
+      "full": {
+        "ru": "release/description.html"
+      },
+      "short": {
+        "ru": "Ведите заметки об игроках, отслеживайте смену ников и получайте предупреждения."
+      }
+    },
+    "license": {
+      "file": "LICENSE",
+      "id": "MIT"
+    },
+    "name": "MyContacts",
+    "release": {
+      "asset": "MyContacts.pak"
+    },
+    "schema": {
+      "version": "1.0.0"
+    },
+    "status": "beta",
+    "tags": [
+      {
+        "ru": "игроки"
+      },
+      {
+        "ru": "общение"
+      },
+      {
+        "ru": "заметки"
+      },
+      {
+        "ru": "гильдия"
+      },
+      {
+        "ru": "поиск"
+      },
+      {
+        "ru": "история ников"
+      },
+      {
+        "ru": "контакты"
+      },
+      {
+        "ru": "отметки"
+      }
+    ]
+  },
+  "manifestCommit": "776bc945861363f3255dbad2aecdba056d4ff678",
+  "ownerId": 44680085,
+  "references": {},
+  "release": {
+    "asset": "MyContacts.pak",
+    "assetId": 905377720,
+    "commit": "776bc945861363f3255dbad2aecdba056d4ff678",
+    "digest": "sha256:8ebbea9c12f4dde9d80787c18cd9a876c12a54aec54b92730553eb563ce2958b",
+    "immutable": false,
+    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>MyContacts.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "prerelease": true,
+    "releaseId": 488966536,
+    "size": 351709,
+    "tag": "v0.9.10",
+    "updatedAt": "2026-12-19T09:55:08Z",
+    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.9.10/MyContacts.pak",
+    "version": "0.9.10"
+  },
+  "repository": "sbulatnikov/MyContacts",
+  "repositoryId": 1458806564,
+  "resources": "sha256:b721f96b87339a5e43d17ce7fa1df9f0e2d52409fbc35fb5f1d50c084ef3190e"
+}
