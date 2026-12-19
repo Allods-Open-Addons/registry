@@ -1,0 +1,13 @@
+{
+  "AddonDesc.(UIAddon).xdb": "sha256:bb843aac1c5fd331b4c19500a1cc1029e27b83bd126c54a8d5514c7c818db583",
+  "Scripts/Engine.lua": "sha256:115d16e1d529371ea9850805e63dd9df97a476bdb38408d178d38934f8747350",
+  "Scripts/LibDnD.lua": "sha256:77f4fe48967d48c76befdff8805610b2702145a481e41c5f725e08416df91f47",
+  "Scripts/Main.lua": "sha256:d15f92b448f11403aa9b56be3f776368fce2c46680bd7451ff3d615ab9908ee3",
+  "Scripts/UI.lua": "sha256:1c1cdd0573bd85a34bea1449433c3572d613db7bd94817d10802327b5a5aef7f",
+  "Scripts/Util.lua": "sha256:bf7a664a7ebc3a76e103c5f0640c94567f3d2f2fbe58a1fda6d7cfeef783e15b",
+  "Texts/AddonDescription.txt": "sha256:37d9e218d55ffc52f5a1a8057dfe5e086ce33f245b1f210442a7dbafb9e0ffda",
+  "Texts/AddonName.txt": "sha256:ad3ba09c1b4613836cb9b4b4c4b0c1ec36ab54304bc0878e1c2984140ecb5693",
+  "Widgets/Copy.(WidgetButton).xdb": "sha256:9ef0dfc15df433fb93a9e729f8903b7ab31a4a4f9ece82962bd2b35de62314c9",
+  "Widgets/MainForm.(WidgetForm).xdb": "sha256:c46875f329130e31af81b336c6913ab11b447861fe65ecc54cd63e4a8757303f",
+  "addon-manifest.json": "sha256:af7dcbd56a5d4dfc7f818dec2f2f6e410c12c8981cc20332c25b6a11371a9718"
+}
