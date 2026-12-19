@@ -1,14 +1,14 @@
 {
   "addedAt": "2026-12-19T09:55:29+00:00",
   "changes": {
-    "added": 871,
-    "changed": 0,
-    "removed": 0
+    "added": 0,
+    "changed": 18,
+    "removed": 8
   },
   "enabled": true,
-  "files": "sha256:868a0fcb4e11ab673faef169bac9ea94e0d2d71233f0c38b24bbc641d686f9a2",
+  "files": "sha256:3ed4a70c7022254c3aec6e7c866bfa7585e569b1ce4b2b8f33078c46b243feb1",
   "id": "cbbd1ace-9d76-584e-856d-16919f1bc687",
-  "issue": 5,
+  "issue": 16,
   "manifest": {
     "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
     "assets": {
@@ -84,25 +84,25 @@
       }
     ]
   },
-  "manifestCommit": "140a465b128b5c4f02c46283665c9a95436e9167",
+  "manifestCommit": "fc834b0342a19669d29ff574c892c8a337a4e9d1",
   "ownerId": 44680085,
   "references": {},
   "release": {
     "asset": "RaidPartyLeader.pak",
-    "assetId": 905376860,
-    "commit": "140a465b128b5c4f02c46283665c9a95436e9167",
-    "digest": "sha256:89cafdd3e480f92fb0d5a949464d56e44c393fe245b46084d80eabb50b348e5c",
+    "assetId": 908022836,
+    "commit": "fc834b0342a19669d29ff574c892c8a337a4e9d1",
+    "digest": "sha256:cefd3709ca7b21baf19d2c2d38e7cd306412c69e9d7e87d208445009ab9e581c",
     "immutable": false,
-    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>RaidPartyLeader.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notes": "<ul>\n<li>В «Сохранённых» откройте состав, чтобы добавить игрока по нику или удалить его. После удаления места внутри группы сдвигаются вверх. Пропуски в старых записях убираются при загрузке.</li>\n<li>«Пригласить всех» отправляет по одному приглашению каждому недостающему игроку, пока есть места. Для повторного приглашения нажмите кнопку ещё раз.</li>\n<li>После перезахода и получения лидерства можно снова собрать быстрый отряд через Shift+ПКМ.</li>\n<li>Расстановка ждёт подтверждения прав управления. Задержка одного обмена больше не останавливает расстановку в других группах.</li>\n<li>Если отличаются только дележ или ценность добычи, индикатор остаётся жёлтым, а кнопки обновления состава скрыты.</li>\n<li>Исправлено смещение карточек игроков за границы групп. Подтверждение передачи лидерства видно в шапке окна.</li>\n</ul>\n<p>Установка: положите <code>RaidPartyLeader.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
     "prerelease": true,
-    "releaseId": 488966413,
-    "size": 461174,
-    "tag": "v0.11.8",
-    "updatedAt": "2026-12-19T09:54:56Z",
-    "url": "https://github.com/sbulatnikov/RaidPartyLeader/releases/download/v0.11.8/RaidPartyLeader.pak",
-    "version": "0.11.8"
+    "releaseId": 489514890,
+    "size": 458813,
+    "tag": "v0.11.9",
+    "updatedAt": "2026-12-19T22:44:36Z",
+    "url": "https://github.com/sbulatnikov/RaidPartyLeader/releases/download/v0.11.9/RaidPartyLeader.pak",
+    "version": "0.11.9"
   },
   "repository": "sbulatnikov/RaidPartyLeader",
   "repositoryId": 1461971275,
-  "resources": "sha256:2efe09e04949bf443eb7a729cd22e9cdd6b74af9dfbfb92106248b0cf3ea864e"
+  "resources": "sha256:d3cd402e6a8109460ed47b3787d00d78670d0ee9c26620a7fad11cac05657941"
 }
