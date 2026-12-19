@@ -1,5 +1,9 @@
 {
-  "addons": {},
-  "updatedAt": "2026-12-19T08:04:40+00:00",
-  "versions": {}
+  "addons": {
+    "c8bdfa1f-9c0f-5c74-be90-d4b22f7aa9f2": 33
+  },
+  "updatedAt": "2026-12-19T09:45:20+00:00",
+  "versions": {
+    "c8bdfa1f-9c0f-5c74-be90-d4b22f7aa9f2": "0.10.10"
+  }
 }
