@@ -115,7 +115,13 @@ def validate(m):
         )
 
 
-def manifest(src):
+def manifest_source(src):
     files = [p for p in FILES if p in src.files]
     check(len(files) == 1, "Supply exactly one root manifest")
-    return parse(src.get(files[0], 65536), Path(files[0]).suffix)
+    path = files[0]
+    data = src.get(path, 65536)
+    return parse(data, Path(path).suffix), path, data
+
+
+def manifest(src):
+    return manifest_source(src)[0]

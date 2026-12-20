@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:9529de8debaeec62fe8760b8f9c59456bea7a5f9f18db4087551705eef7fa190",
   "id": "c8bdfa1f-9c0f-5c74-be90-d4b22f7aa9f2",
+  "installName": "BestAutoAccept",
   "issue": 24,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "BestAutoAccept"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Управляйте группой через личные сообщения и автоматически принимайте приглашения."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "BestAutoAccept",
-    "release": {
-      "asset": "BestAutoAccept.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "группа"
-      },
-      {
-        "ru": "отряд"
-      },
-      {
-        "ru": "чат"
-      },
-      {
-        "ru": "команды"
-      },
-      {
-        "ru": "приглашения"
-      },
-      {
-        "ru": "готовность"
-      },
-      {
-        "ru": "чёрный список"
-      },
-      {
-        "ru": "автопринятие"
-      }
-    ]
+    "digest": "sha256:49bbeaf4691d3395ed06c9627ab6fe47fe53cc18c2a749f79f457139635aba06",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "6a23b73749fed2b69677da4b4b8dae0ea3b1b36e",
   "ownerId": 44680085,
+  "packageFields": "sha256:388357dc86ff7e330810c9fcd0cd1ccb17f5d0613fe00cdabb409d2213668b4b",
   "references": {},
   "release": {
     "asset": "BestAutoAccept.pak",
@@ -93,7 +24,7 @@
     "commit": "51fa71211adfbe68320ff68280ab8b4e24c57e1c",
     "digest": "sha256:ec30933dabb840ff66fd2ea4c36877c97d746474e0fe855f17fd1fc24a0a9252",
     "immutable": false,
-    "notes": "<ul>\n<li>После автоответа окно выбора роли закрывается и при одиночной заявке без результатов голосования. Вместе с ним закрывается окно поиска группы.</li>\n<li>Исправлено закрытие окон при вступлении в очередь и позднем подтверждении роли. При закрытии могут исчезнуть и другие окна того же модуля игры.</li>\n<li>В AOPanelModFetish значок показывает текущее состояние аддона, включая паузу. Если скрыть кнопку в настройках панели, отдельная кнопка снова появится.</li>\n</ul>\n<p>Установка: положите <code>BestAutoAccept.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:f3f7225244242d0594956d431105369ab17ce9e6c378cbdad161a427336c18c6",
     "prerelease": true,
     "releaseId": 489895889,
     "size": 234992,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/BestAutoAccept",
   "repositoryId": 1458958085,
-  "resources": "sha256:90420ad7ffe686730d1863f62e5e0d57ff75c3b683c97dcf9147410f985084be"
+  "resources": "sha256:7915b9151d670480254db703117b7098df70500c5b310e9cd86de319a79b82cf"
 }

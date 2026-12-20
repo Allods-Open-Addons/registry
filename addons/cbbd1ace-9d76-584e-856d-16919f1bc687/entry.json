@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:3ed4a70c7022254c3aec6e7c866bfa7585e569b1ce4b2b8f33078c46b243feb1",
   "id": "cbbd1ace-9d76-584e-856d-16919f1bc687",
+  "installName": "RaidPartyLeader",
   "issue": 16,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "RaidPartyLeader"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Сохраняйте состав отряда и собирайте его заново с теми же местами и ролями."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "RaidPartyLeader",
-    "release": {
-      "asset": "RaidPartyLeader.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "группа"
-      },
-      {
-        "ru": "отряд"
-      },
-      {
-        "ru": "приглашения"
-      },
-      {
-        "ru": "готовность"
-      },
-      {
-        "ru": "роли"
-      },
-      {
-        "ru": "состав"
-      },
-      {
-        "ru": "добыча"
-      },
-      {
-        "ru": "лидерство"
-      }
-    ]
+    "digest": "sha256:640a23835078964cb5644378fc04e3b647d5c9135e590b3dc4a80ce84e35c9e3",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "fc834b0342a19669d29ff574c892c8a337a4e9d1",
   "ownerId": 44680085,
+  "packageFields": "sha256:dcbc7dfe411d0d297609fac532fd34fe71e6b5be28f6c662b5d85368d4a77db2",
   "references": {},
   "release": {
     "asset": "RaidPartyLeader.pak",
@@ -93,7 +24,7 @@
     "commit": "fc834b0342a19669d29ff574c892c8a337a4e9d1",
     "digest": "sha256:cefd3709ca7b21baf19d2c2d38e7cd306412c69e9d7e87d208445009ab9e581c",
     "immutable": false,
-    "notes": "<ul>\n<li>В «Сохранённых» откройте состав, чтобы добавить игрока по нику или удалить его. После удаления места внутри группы сдвигаются вверх. Пропуски в старых записях убираются при загрузке.</li>\n<li>«Пригласить всех» отправляет по одному приглашению каждому недостающему игроку, пока есть места. Для повторного приглашения нажмите кнопку ещё раз.</li>\n<li>После перезахода и получения лидерства можно снова собрать быстрый отряд через Shift+ПКМ.</li>\n<li>Расстановка ждёт подтверждения прав управления. Задержка одного обмена больше не останавливает расстановку в других группах.</li>\n<li>Если отличаются только дележ или ценность добычи, индикатор остаётся жёлтым, а кнопки обновления состава скрыты.</li>\n<li>Исправлено смещение карточек игроков за границы групп. Подтверждение передачи лидерства видно в шапке окна.</li>\n</ul>\n<p>Установка: положите <code>RaidPartyLeader.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:b30077c7b33d2b1fa10c6a358fa4ea893dc42ce067b5ef59e04719ab7e39e6b3",
     "prerelease": true,
     "releaseId": 489514890,
     "size": 458813,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/RaidPartyLeader",
   "repositoryId": 1461971275,
-  "resources": "sha256:d3cd402e6a8109460ed47b3787d00d78670d0ee9c26620a7fad11cac05657941"
+  "resources": "sha256:f55cb6f363135a9b63f376f8ec1da98678b3c0c40154cb6e689a81d0f219b1f0"
 }

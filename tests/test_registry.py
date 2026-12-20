@@ -23,6 +23,7 @@ from aoa.paths import ROOT
 from aoa.registry import recheck
 from aoa.registry.catalog import addon_id, catalog, entries
 from aoa.registry.integration import WrongForm, prepare, request
+from aoa.registry.links import release_notes, resolve, reviewed_resources
 from aoa.registry.publication import publish, verify
 from aoa.resources import clean, resources
 from aoa.statistics import collect, total
@@ -33,6 +34,15 @@ from tests.fixtures.addon import EXAMPLE, Fake, issue, package
 
 class Tests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch("aoa.registry.links.Source", Fake))
+        self.enterContext(
+            patch(
+                "aoa.registry.links.api",
+                return_value=dict(
+                    tag_name="v1.0.0", body="# Release\n\n<script>test</script>"
+                ),
+            )
+        )
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
@@ -219,6 +229,8 @@ class Tests(unittest.TestCase):
         Image.new("RGB", (256, 256)).save(buf, format="PNG")
         src.files["icon.png"] = buf.getvalue()
         self.assertIn("icon.png", resources(src, m)["images"])
+        refs, _ = reviewed_resources(src, m)
+        self.assertEqual(refs["images"], {"icon.png": digest(buf.getvalue())})
         text = clean(
             '# Test\n\n<script>test</script>\n\n<b onclick="test()">Demo</b>', "md"
         )
@@ -246,18 +258,51 @@ class Tests(unittest.TestCase):
         self.run_issue("Unpublish", "End of support")
         self.assertFalse(entries(self.root)[addon_id(42)]["enabled"])
 
-    def test_release_notes_are_sanitized_before_storage(self):
+    def test_only_references_stored_and_notes_sanitized_on_publish(self):
         self.run_issue()
-        notes = entries(self.root)[addon_id(42)]["release"]["notes"]
+        entry = entries(self.root)[addon_id(42)]
+        self.assertNotIn("notes", entry["release"])
+        self.assertEqual(set(entry["manifest"]), {"path", "digest"})
+        refs = json.loads(
+            (self.root / "addons" / entry["id"] / "resources.json").read_bytes()
+        )
+        self.assertEqual(refs["docs"], {"README.md": digest(b"# Example")})
+        self.assertNotIn("fileHashes", refs)
+
+        notes = release_notes(entry)
+        bad = Fake("example/ExampleAddon", "v1.0.0")
+        with patch("aoa.registry.links.Source", return_value=bad):
+            bad.files["README.md"] = b"changed"
+            with self.assertRaisesRegex(ValueError, "Resource mismatch"):
+                resolve(entry, refs)
+            bad.files["addon-manifest.json"] += b" "
+            with self.assertRaisesRegex(ValueError, "Manifest mismatch"):
+                resolve(entry, refs)
         self.assertIn("<h1>Release</h1>", notes)
         self.assertNotIn("script", notes)
+
+    def test_changed_release_notes_block_signing(self):
+        self.run_issue()
+        with (
+            patch(
+                "aoa.registry.links.api",
+                return_value=dict(tag_name="v1.0.0", body="edited"),
+            ),
+            patch("aoa.registry.publication.sign_release") as sign,
+        ):
+            with self.assertRaisesRegex(ValueError, "Release notes mismatch"):
+                publish(self.root, self.root / "dist", "a" * 40, 1, "", {})
+            sign.assert_not_called()
 
     def test_history(self):
         self.run_issue()
         folder = self.root / "addons" / addon_id(42)
 
         def snapshot():
-            return json.loads((folder / "resources.json").read_bytes())
+            return dict(
+                json.loads((folder / "resources.json").read_bytes()),
+                fileHashes=json.loads((folder / "files.json").read_bytes()),
+            )
 
         original = snapshot()
         prior = entries(self.root)[addon_id(42)]
@@ -341,7 +386,13 @@ class Tests(unittest.TestCase):
         self.setup_keys()
         out = self.root / "dist"
         publish(self.root, out, "a" * 64, 1, self.pin, self.env)
-        self.assertEqual(len(verify(out, self.bootstrap)["addons"]), 1)
+        [published] = verify(out, self.bootstrap)["addons"]
+        self.assertEqual(published["manifest"], json.loads(EXAMPLE.read_bytes()))
+        self.assertIn("<h1>Release</h1>", published["release"]["notes"])
+        self.assertNotIn("notesDigest", published["release"])
+        snapshot = json.loads((out / f"resources-{published['id']}.json").read_bytes())
+        self.assertIn("<h1>Example</h1>", snapshot["docs"]["README.md"])
+        self.assertIn("main.lua", snapshot["fileHashes"])
         with self.assertRaises(ValueError):
             verify(out, self.bootstrap, 2)
         with self.assertRaises(ValueError):
@@ -421,7 +472,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(items[a]["incompatible"], [b])
 
     def test_shared_config_does_not_block_installation(self):
-        self.run_issue()
+        class First(Fake):
+            def __init__(self, repo, ref):
+                super().__init__(repo, ref)
+                self.files["addon-manifest.json"] = json.dumps(
+                    dict(json.loads(EXAMPLE.read_bytes()), configs=["shared"])
+                ).encode()
+
+        prepare(issue(), self.root, First)
         data = issue()
         data["body"] = data["body"].replace("example/ExampleAddon", "other/Second")
 
@@ -434,10 +492,6 @@ class Tests(unittest.TestCase):
                 m["configs"] = ["Shared"]
                 self.files["addon-manifest.json"] = json.dumps(m).encode()
 
-        first = self.root / "addons" / addon_id(42) / "entry.json"
-        e = json.loads(first.read_bytes())
-        e["manifest"]["configs"] = ["shared"]
-        first.write_text(json.dumps(e), encoding="utf8")
         with patch(
             "aoa.registry.integration.inspect", return_value={"main.lua": "mock"}
         ):
@@ -452,8 +506,8 @@ class Tests(unittest.TestCase):
             return dict(
                 id=key,
                 enabled=True,
-                manifest=dict(name=name, release=dict(asset=asset)),
-                release=dict(digest="example"),
+                installName=name,
+                release=dict(digest="example", asset=asset),
             )
 
         rows = {

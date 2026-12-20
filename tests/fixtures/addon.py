@@ -68,6 +68,7 @@ class Fake:
             version=tag[1:],
             asset=asset,
             assetId=321,
+            releaseId=1234,
             notes="# Release\n\n<script>test</script>",
             commit=self.commit,
             digest=digest(data),

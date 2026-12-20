@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:09c447be33c347034ec1ed00ba1efb84fb5c5990e5152e6a3576b82b1eda7bdf",
   "id": "d3f2e412-e862-5d74-9f21-54cbc20477e4",
+  "installName": "MyLabs",
   "issue": 22,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "MyLabs"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Следите за рогами изобилия, ресурсами и наградами всех персонажей аккаунта."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "MyLabs",
-    "release": {
-      "asset": "MyLabs.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "лабиринт"
-      },
-      {
-        "ru": "ресурсы"
-      },
-      {
-        "ru": "персонажи"
-      },
-      {
-        "ru": "рога изобилия"
-      },
-      {
-        "ru": "награды"
-      },
-      {
-        "ru": "сундучок"
-      },
-      {
-        "ru": "коралл"
-      },
-      {
-        "ru": "эмбриум"
-      }
-    ]
+    "digest": "sha256:91d9ed2d7463e431a8e82a032c846b6e5c263d5548ff42f041ff9b7487e46afa",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "e9a77c923efac74051265b966f014b511c61bdac",
   "ownerId": 44680085,
+  "packageFields": "sha256:8e452df5f4336d72d1ca8fad36adbb895324f7503cd6573a3108afc920d4d03e",
   "references": {},
   "release": {
     "asset": "MyLabs.pak",
@@ -93,7 +24,7 @@
     "commit": "e9a77c923efac74051265b966f014b511c61bdac",
     "digest": "sha256:3dc9edf12897dbbf073d19c6c7b236c6bde097b69717eacd0df9036470ce6cb3",
     "immutable": false,
-    "notes": "<ul>\n<li>Сундучок хранителя открывается сразу, как только игра разрешает его использовать.</li>\n<li>Счётчик посещений лабиринтов обновляется при открытии окна и при появлении доступа к сражениям. Если игра временно не передаёт число посещений, сохраняется последнее известное значение за неделю.</li>\n</ul>\n<p>Установка: положите <code>MyLabs.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:380caddd8c00298f03ac4475ad0608c7f3e024e703b727855eeb65d2799ad3d2",
     "prerelease": true,
     "releaseId": 489896746,
     "size": 211403,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/MyLabs",
   "repositoryId": 1458714473,
-  "resources": "sha256:0265bf1a5c58298885e6c85f2f699e4e4fc1bda665fb87de9d689605777512e0"
+  "resources": "sha256:963c7cc6bdeb1b3732b4713aef97a087e2f5889d62b98983383bc9b524b48875"
 }

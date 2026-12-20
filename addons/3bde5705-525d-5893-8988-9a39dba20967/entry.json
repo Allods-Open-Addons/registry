@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:e7ffcc5c32be89878fb51badd5b0526e4a18fb34797417716bca413aa447eeb8",
   "id": "3bde5705-525d-5893-8988-9a39dba20967",
+  "installName": "StatsCopy",
   "issue": 12,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "StatsCopy"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Копируйте назначения характеристик экипировки выбранного игрока с помощью инсигний."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "StatsCopy",
-    "release": {
-      "asset": "StatsCopy.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "экипировка"
-      },
-      {
-        "ru": "характеристики"
-      },
-      {
-        "ru": "игроки"
-      },
-      {
-        "ru": "инсигнии"
-      },
-      {
-        "ru": "слоты"
-      },
-      {
-        "ru": "атака"
-      },
-      {
-        "ru": "защита"
-      },
-      {
-        "ru": "копирование"
-      }
-    ]
+    "digest": "sha256:af7dcbd56a5d4dfc7f818dec2f2f6e410c12c8981cc20332c25b6a11371a9718",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "2e0b7822589ca9c9ef17783f9ee2c2d9dd10cfc1",
   "ownerId": 44680085,
+  "packageFields": "sha256:6f4f57f5d4aaa5dd15d03efe4a49f9a75ea8d84f09ac708c1bdb97a996825adc",
   "references": {},
   "release": {
     "asset": "StatsCopy.pak",
@@ -93,7 +24,7 @@
     "commit": "2e0b7822589ca9c9ef17783f9ee2c2d9dd10cfc1",
     "digest": "sha256:00d8b3e726502b7e0b7ce12040e4c5f9079c30e76bca6c251900e1ce6a5e95b4",
     "immutable": false,
-    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>StatsCopy.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:09e93849089f1d2138b38328809b9585e1eb26e05773d307af5831bdc13f7672",
     "prerelease": true,
     "releaseId": 488968381,
     "size": 11125,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/StatsCopy",
   "repositoryId": 1491942038,
-  "resources": "sha256:6bb2dc06b17544c7da0689d94d66ee203d565c8f487ee7e91607c91a037e4be5"
+  "resources": "sha256:112956bac6f66bd0caca58ef87c06c703d7f5ecbe10a021882fa9e95dc0ff5e2"
 }

@@ -12,6 +12,7 @@ from aoa.packages import inspect
 from aoa.paths import ROOT
 
 from .catalog import entries, load, prior_releases
+from .links import release_notes, resolve
 
 
 def previous_snapshot(base, id):
@@ -25,7 +26,7 @@ def previous_snapshot(base, id):
             subprocess.check_output([*git, "show", f"{base}:{folder}/{name}.json"])
         )
 
-    return read("entry"), read("resources")
+    return read("entry"), dict(read("resources"), fileHashes=read("files"))
 
 
 def recheck(base):
@@ -57,10 +58,14 @@ def recheck(base):
             continue
         r = entry["release"]
         prior, snapshot = previous_snapshot(base, id)
-        actual = load(ROOT / "addons" / id / "resources.json").get("history", [])
+        refs = load(ROOT / "addons" / id / "resources.json")
+        actual = refs["history"]
         check(
             actual == prior_releases(prior, snapshot, r), "Unapproved release history"
         )
+        m, _ = resolve(entry, refs)
+        if "notesDigest" in r:
+            release_notes(entry)
         url = (
             "https://api.github.com/repos/"
             + entry["repository"]
@@ -75,7 +80,7 @@ def recheck(base):
             check(
                 inspect(
                     path,
-                    entry["manifest"],
+                    m,
                     r["tag"],
                     reviewed=json.loads(
                         (ROOT / "addons" / id / "files.json").read_bytes()

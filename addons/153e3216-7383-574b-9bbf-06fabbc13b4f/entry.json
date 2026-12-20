@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:2a430760084d67450a4374c899a070d0f6a32b8b5f4935f8d9ee71c28137e8bc",
   "id": "153e3216-7383-574b-9bbf-06fabbc13b4f",
+  "installName": "MyContacts",
   "issue": 18,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "MyContacts"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Ведите заметки об игроках, отслеживайте смену ников и получайте предупреждения."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "MyContacts",
-    "release": {
-      "asset": "MyContacts.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "игроки"
-      },
-      {
-        "ru": "общение"
-      },
-      {
-        "ru": "заметки"
-      },
-      {
-        "ru": "гильдия"
-      },
-      {
-        "ru": "поиск"
-      },
-      {
-        "ru": "история ников"
-      },
-      {
-        "ru": "контакты"
-      },
-      {
-        "ru": "отметки"
-      }
-    ]
+    "digest": "sha256:65f1f6b039d8f7e4db617ccf40bb5e0e635bef1ef70450e787f504a83f023fd6",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "adb62b614b3329cb82922c4687423a58c42973f3",
   "ownerId": 44680085,
+  "packageFields": "sha256:af74950e6f33a713c04328050704a0ada506c13710bbf5b7baecee208d7c206d",
   "references": {},
   "release": {
     "asset": "MyContacts.pak",
@@ -93,7 +24,7 @@
     "commit": "adb62b614b3329cb82922c4687423a58c42973f3",
     "digest": "sha256:5e6337751a7b18783b3fd5270e4107e21f62b4bb26d1e6493595d06d4f1c0805",
     "immutable": false,
-    "notes": "<ul>\n<li>В карточке игрока появился отдельный рейтинг «Зарубы 3х3» за текущий сезон. Видны очки, место, победы, число боёв и процент побед.</li>\n<li>При обновлении группы и отряда аддон проверяет, что объект участника является игроком, прежде чем запрашивать рейтинг.</li>\n</ul>\n<p>Установка: положите <code>MyContacts.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:ed50273d53664ab5caceece15db4b62cb328c56cbe6af876cae03312768ff3ec",
     "prerelease": true,
     "releaseId": 489545088,
     "size": 353010,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/MyContacts",
   "repositoryId": 1458806564,
-  "resources": "sha256:c11c3f7ee933890ce69340fd5dc701a3b87f70bd6ca62e07f5a056cec4bdebfc"
+  "resources": "sha256:9aa0e9e620a5e48155d429cc60f268b5c7468cccf7a7794b361b23e9b0669365"
 }

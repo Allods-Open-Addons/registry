@@ -8,76 +8,15 @@
   "enabled": true,
   "files": "sha256:90889a699751acf6d11efaa386fe4a23e17d98f58bbca6033f98129e7239efed",
   "id": "d9f6e3b4-56d1-59a1-962e-9643452a7f20",
+  "installName": "TrackLink",
   "issue": 14,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/window.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "TrackLink"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Собирает ссылки из чата в одном окне. Показывает время, канал и отправителя."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "TrackLink",
-    "release": {
-      "asset": "TrackLink.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "чат"
-      },
-      {
-        "ru": "ссылки"
-      },
-      {
-        "ru": "копирование"
-      },
-      {
-        "ru": "интерфейс"
-      },
-      {
-        "ru": "discord"
-      },
-      {
-        "ru": "aopanel"
-      }
-    ]
+    "digest": "sha256:2be7ba4f3a0efe34bb74f6581f98ba76059a2535fd91d6b73df3e6772a8ce588",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "a312e37eb222c2192b34d5d947029e39a130c82e",
   "ownerId": 44680085,
+  "packageFields": "sha256:2295ef4b8f3fab95d05c93dbdea742fb793b93638f64fd1d54d928791624419c",
   "references": {},
   "release": {
     "asset": "TrackLink.pak",
@@ -85,7 +24,7 @@
     "commit": "a312e37eb222c2192b34d5d947029e39a130c82e",
     "digest": "sha256:391c38175f7171d491fc7115f0a63282c0e3924cd2a0983a020f9e29ba666112",
     "immutable": false,
-    "notes": "<ul>\n<li>Добавлен манифест для Allods Open Addons Manager.</li>\n<li>Подготовлена первая сборка для реестра с историей 100 ссылок, копированием и поддержкой AO Panel.</li>\n</ul>\n<p>Установка: положите <code>TrackLink.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:6c9ae58c0002c235e6d856446e03e66d0f8f5ced209950acdde7c1f8661480b6",
     "prerelease": true,
     "releaseId": 489493069,
     "size": 36848,
@@ -96,5 +35,5 @@
   },
   "repository": "sbulatnikov/TrackLink",
   "repositoryId": 1503741336,
-  "resources": "sha256:31cb3ab6b20b8f5951edeb4f2b3d57e6a5e5cc5e040972ffb7538bfe5c5e460c"
+  "resources": "sha256:ad422236fc9195246f6159b9c686cc9906dde44fcfb99737726b3e0ba5b299a4"
 }
