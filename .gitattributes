@@ -12,5 +12,7 @@ addons/*/resources.json -text !eol
 *.jpeg binary !eol
 *.webp binary !eol
 *.bin binary !eol
+*.bev binary !eol
+*.bsb binary !eol
 *.pak binary !eol
 *.zip binary !eol

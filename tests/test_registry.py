@@ -5,6 +5,7 @@ import json
 import re
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -227,6 +228,11 @@ class Tests(unittest.TestCase):
             ("../bad.txt", ""),
             ("ExampleAddon/AUX.txt", ""),
             ("ExampleAddon/app.exe", ""),
+            ("ExampleAddon/Sounds/project.fev", ""),
+            ("ExampleAddon/Sounds/bank.fsb", ""),
+            ("ExampleAddon/Sounds/sample.ogg", ""),
+            ("ExampleAddon/Sounds/project.bev", b"MZ"),
+            ("ExampleAddon/Sounds/bank.bsb", b"PK\x03\x04"),
             ("ExampleAddon/MAIN.lua", ""),
             ("Other/extra.txt", ""),
             ("ExampleAddon/test.lua", b"\x1bLJ"),
@@ -248,6 +254,30 @@ class Tests(unittest.TestCase):
             inspect(p, m, "v1.0.0", source=("addon-manifest.json", data + b" "))
         with self.assertRaises(ValueError):
             inspect(p, m, "v1.1.0")
+
+    def test_sound_resources(self):
+        sounds = {
+            "Sounds/Alerts.bev": b"\x00events",
+            "Sounds/Bells.bsb": b"\xff\x00bells",
+            "Sounds/Voices.BSB": b"\xff\x00voices",
+        }
+        for ext, prefix in [
+            ("zip", "ExampleAddon/"),
+            ("pak", "Mods/Addons/ExampleAddon/"),
+        ]:
+            with self.subTest(ext=ext):
+                m = json.loads(EXAMPLE.read_bytes())
+                m["release"]["asset"] = f"ExampleAddon.{ext}"
+                p = self.root / m["release"]["asset"]
+                p.write_bytes(
+                    package(prefix=prefix, manifest_data=json.dumps(m).encode())
+                )
+                with zipfile.ZipFile(p, "a") as archive:
+                    for path, data in sounds.items():
+                        archive.writestr(prefix + path, data)
+                hashes = inspect(p, m, "v1.0.0")
+                for path, data in sounds.items():
+                    self.assertEqual(hashes[path], digest(data))
 
     def test_resources(self):
         src = Fake("", "")
