@@ -1,14 +1,14 @@
 {
   "addedAt": "2026-12-19T09:43:39+00:00",
   "changes": {
-    "added": 472,
-    "changed": 0,
+    "added": 0,
+    "changed": 6,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:45618f84723300a661058e22a3d3289c1c45ae519eb505ee5f1ddc83f616d790",
+  "files": "sha256:9529de8debaeec62fe8760b8f9c59456bea7a5f9f18db4087551705eef7fa190",
   "id": "c8bdfa1f-9c0f-5c74-be90-d4b22f7aa9f2",
-  "issue": 2,
+  "issue": 20,
   "manifest": {
     "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
     "assets": {
@@ -84,25 +84,25 @@
       }
     ]
   },
-  "manifestCommit": "3ef426477b7eece1bcc44b9105955b797a9519ff",
+  "manifestCommit": "51fa71211adfbe68320ff68280ab8b4e24c57e1c",
   "ownerId": 44680085,
   "references": {},
   "release": {
     "asset": "BestAutoAccept.pak",
-    "assetId": 905333140,
-    "commit": "3ef426477b7eece1bcc44b9105955b797a9519ff",
-    "digest": "sha256:1e06669948c1daf9041151b86fd9a296ab0cbddc5d1eeffbca2582f69237b239",
+    "assetId": 910035444,
+    "commit": "51fa71211adfbe68320ff68280ab8b4e24c57e1c",
+    "digest": "sha256:ec30933dabb840ff66fd2ea4c36877c97d746474e0fe855f17fd1fc24a0a9252",
     "immutable": false,
-    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>BestAutoAccept.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notes": "<ul>\n<li>После автоответа окно выбора роли закрывается и при одиночной заявке без результатов голосования. Вместе с ним закрывается окно поиска группы.</li>\n<li>Исправлено закрытие окон при вступлении в очередь и позднем подтверждении роли. При закрытии могут исчезнуть и другие окна того же модуля игры.</li>\n<li>В AOPanelModFetish значок показывает текущее состояние аддона, включая паузу. Если скрыть кнопку в настройках панели, отдельная кнопка снова появится.</li>\n</ul>\n<p>Установка: положите <code>BestAutoAccept.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
     "prerelease": true,
-    "releaseId": 488958320,
-    "size": 233919,
-    "tag": "v0.10.10",
-    "updatedAt": "2026-12-19T09:42:29Z",
-    "url": "https://github.com/sbulatnikov/BestAutoAccept/releases/download/v0.10.10/BestAutoAccept.pak",
-    "version": "0.10.10"
+    "releaseId": 489895889,
+    "size": 234992,
+    "tag": "v0.10.12",
+    "updatedAt": "2026-12-20T10:00:08Z",
+    "url": "https://github.com/sbulatnikov/BestAutoAccept/releases/download/v0.10.12/BestAutoAccept.pak",
+    "version": "0.10.12"
   },
   "repository": "sbulatnikov/BestAutoAccept",
   "repositoryId": 1458958085,
-  "resources": "sha256:1e7c0939ce6c1aeeee1dfd8ef486260c938f5eee731e85c07c5d10185dfbbb7a"
+  "resources": "sha256:0f60783244729f2391e1fd940d19de285690475dab8201e9944b5be0fb9542dc"
 }
