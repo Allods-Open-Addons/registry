@@ -114,8 +114,15 @@ class Source:
     def license(self, m):
         data = api(self.prefix + "license?ref=" + self.commit)
         spec = m["license"]
+        # The standard GPL text alone cannot establish the author's later-version grant.
+        declared = spec["id"]
+        detected = data["license"]["spdx_id"]
+        matches = detected == declared or (declared, detected) in (
+            ("GPL-2.0-or-later", "GPL-2.0-only"),
+            ("GPL-3.0-or-later", "GPL-3.0-only"),
+        )
         check(
-            data["path"] == spec["file"] and data["license"]["spdx_id"] == spec["id"],
+            data["path"] == spec["file"] and matches,
             "GitHub license mismatch",
         )
         return self.get(spec["file"], 512 * 1024).decode("utf-8-sig")
