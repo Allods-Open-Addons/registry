@@ -2,13 +2,13 @@
   "addedAt": "2026-12-19T09:43:39+00:00",
   "changes": {
     "added": 0,
-    "changed": 6,
+    "changed": 0,
     "removed": 0
   },
   "enabled": true,
   "files": "sha256:9529de8debaeec62fe8760b8f9c59456bea7a5f9f18db4087551705eef7fa190",
   "id": "c8bdfa1f-9c0f-5c74-be90-d4b22f7aa9f2",
-  "issue": 20,
+  "issue": 24,
   "manifest": {
     "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
     "assets": {
@@ -84,7 +84,7 @@
       }
     ]
   },
-  "manifestCommit": "51fa71211adfbe68320ff68280ab8b4e24c57e1c",
+  "manifestCommit": "6a23b73749fed2b69677da4b4b8dae0ea3b1b36e",
   "ownerId": 44680085,
   "references": {},
   "release": {
@@ -104,5 +104,5 @@
   },
   "repository": "sbulatnikov/BestAutoAccept",
   "repositoryId": 1458958085,
-  "resources": "sha256:0f60783244729f2391e1fd940d19de285690475dab8201e9944b5be0fb9542dc"
+  "resources": "sha256:90420ad7ffe686730d1863f62e5e0d57ff75c3b683c97dcf9147410f985084be"
 }
