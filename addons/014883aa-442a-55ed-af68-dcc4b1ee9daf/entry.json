@@ -1,39 +1,39 @@
 {
   "addedAt": "2026-12-19T09:55:28+00:00",
   "changes": {
-    "added": 1,
-    "changed": 5,
+    "added": 0,
+    "changed": 4,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:e2e6d5d4156460e52665aed5b35ebbd5971d3fb6013be821b9357511e9b98c6e",
+  "files": "sha256:44b85fe976b9b4e2a25e1934eaee97069e2342ace11e5278ee8f519f5276389c",
   "id": "014883aa-442a-55ed-af68-dcc4b1ee9daf",
   "installName": "MyrrhAlert",
-  "issue": 27,
+  "issue": 38,
   "manifest": {
     "digest": "sha256:feddf0327b64119348d2d1562cc585d05db5efaf83fb3f3dbb60ffb4d32f1861",
     "path": "addon-manifest.json"
   },
-  "manifestCommit": "5fcc4b6aeee486bdcb2f5b083798656965a18bdc",
+  "manifestCommit": "d6070dbde182631959a0f2ad0791b6060857a003",
   "ownerId": 44680085,
   "packageFields": "sha256:20c3fa2af705cfefb26b8b883614d50b34cdcaed860c1e6086c3c7f235fb092d",
   "references": {},
   "release": {
     "asset": "MyrrhAlert.pak",
-    "assetId": 910056818,
-    "commit": "5fcc4b6aeee486bdcb2f5b083798656965a18bdc",
-    "digest": "sha256:f78b06117ffb0fe67e5ee4eb6b3d0e0fe387d8eb86985c8dd316e07c5139e1e0",
+    "assetId": 911335471,
+    "commit": "d6070dbde182631959a0f2ad0791b6060857a003",
+    "digest": "sha256:2a2b6f69c31cc70cbe2bb5223d3bbad1c71bd5a927423027266d9f9ae62403e0",
     "immutable": false,
-    "notesDigest": "sha256:21192edfcc58e5545a07ca32423e1bc7bc510eb3c63a3ebc12db332eb0bfc9ce",
+    "notesDigest": "sha256:de2456a236ecd146ca3cb94725073bba3a2b925df31db20f1a80154fa0f20e8e",
     "prerelease": true,
-    "releaseId": 489900161,
-    "size": 57697,
-    "tag": "v0.1.5",
-    "updatedAt": "2026-12-20T10:06:21Z",
-    "url": "https://github.com/sbulatnikov/MyrrhAlert/releases/download/v0.1.5/MyrrhAlert.pak",
-    "version": "0.1.5"
+    "releaseId": 490158033,
+    "size": 57770,
+    "tag": "v0.1.6",
+    "updatedAt": "2026-12-20T15:43:41Z",
+    "url": "https://github.com/sbulatnikov/MyrrhAlert/releases/download/v0.1.6/MyrrhAlert.pak",
+    "version": "0.1.6"
   },
   "repository": "sbulatnikov/MyrrhAlert",
   "repositoryId": 1467651823,
-  "resources": "sha256:3408dc30238d34735fcf599da79bd35c3148064ad2f0f19c26823f858a23317b"
+  "resources": "sha256:3cdf3e5746eb92d8e6aa75a6d67d034fa333ce5cebcdc6fbeb1daf81d8e1fa3c"
 }
