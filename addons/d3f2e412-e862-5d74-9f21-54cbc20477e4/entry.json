@@ -2,13 +2,13 @@
   "addedAt": "2026-12-19T09:56:53+00:00",
   "changes": {
     "added": 0,
-    "changed": 6,
+    "changed": 4,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:09c447be33c347034ec1ed00ba1efb84fb5c5990e5152e6a3576b82b1eda7bdf",
+  "files": "sha256:f6ff95338726e1fd1603012db4f7e964c51b3f41be623e185ade8ca2175c57a2",
   "id": "d3f2e412-e862-5d74-9f21-54cbc20477e4",
-  "issue": 22,
+  "issue": 32,
   "manifest": {
     "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
     "assets": {
@@ -84,25 +84,25 @@
       }
     ]
   },
-  "manifestCommit": "e9a77c923efac74051265b966f014b511c61bdac",
+  "manifestCommit": "65dfdacb1d029aae3a754d961a2ccbd50c52990f",
   "ownerId": 44680085,
   "references": {},
   "release": {
     "asset": "MyLabs.pak",
-    "assetId": 910039212,
-    "commit": "e9a77c923efac74051265b966f014b511c61bdac",
-    "digest": "sha256:3dc9edf12897dbbf073d19c6c7b236c6bde097b69717eacd0df9036470ce6cb3",
+    "assetId": 910062840,
+    "commit": "65dfdacb1d029aae3a754d961a2ccbd50c52990f",
+    "digest": "sha256:f0126e575eed88afa8db73d9a86cb988f922d53b199117010d80956a38ab66e2",
     "immutable": false,
-    "notes": "<ul>\n<li>Сундучок хранителя открывается сразу, как только игра разрешает его использовать.</li>\n<li>Счётчик посещений лабиринтов обновляется при открытии окна и при появлении доступа к сражениям. Если игра временно не передаёт число посещений, сохраняется последнее известное значение за неделю.</li>\n</ul>\n<p>Установка: положите <code>MyLabs.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notes": "<ul>\n<li>Если снять галочку Show у MyLabs в AOPanelModFetish, отдельная кнопка появится на сохранённом месте. При повторном включении кнопки на панели отдельная скроется.</li>\n</ul>\n<p>Установка: положите <code>MyLabs.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
     "prerelease": true,
-    "releaseId": 489896746,
-    "size": 211403,
-    "tag": "v0.9.9",
-    "updatedAt": "2026-12-20T10:01:19Z",
-    "url": "https://github.com/sbulatnikov/MyLabs/releases/download/v0.9.9/MyLabs.pak",
-    "version": "0.9.9"
+    "releaseId": 489901354,
+    "size": 211938,
+    "tag": "v0.9.10",
+    "updatedAt": "2026-12-20T10:08:06Z",
+    "url": "https://github.com/sbulatnikov/MyLabs/releases/download/v0.9.10/MyLabs.pak",
+    "version": "0.9.10"
   },
   "repository": "sbulatnikov/MyLabs",
   "repositoryId": 1458714473,
-  "resources": "sha256:0265bf1a5c58298885e6c85f2f699e4e4fc1bda665fb87de9d689605777512e0"
+  "resources": "sha256:674790ffa75d3779aa597760569b8d6fc8ec803767540150ce467936dfe7e068"
 }
