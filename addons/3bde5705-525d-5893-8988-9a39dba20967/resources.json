@@ -1,10 +1,29 @@
 {
   "docs": {
-    "README.md": "sha256:b8e08514b4afee042ecd6e5a43f0668a2d31e4dcb9214c3079d65d4d82c3433f",
-    "release/changes.md": "sha256:95ac122b4bd89181faa432b719f23f1dfacc45e854ed1af918d769ba30ff2db4",
-    "release/description.html": "sha256:f0ff8bfd6f8a890b32cd81492fcdcecec9707fcc16282cfeb3c0be49e9b5c11a"
+    "README.md": "sha256:325e19c06c74087eac4f8cf9c769a8ac547d3fc40c4ae5ae615ce2356a811772",
+    "release/changes.md": "sha256:d261679b88974d9c0f710736466f1a2967a5aaaa5827e2594df8bd8f31fd56f1",
+    "release/description.html": "sha256:cea8c0b67856093c7ff80e8580002ff9911c96f1cc134b3261f83eaceba68cf8"
   },
-  "history": [],
+  "history": [
+    {
+      "asset": "StatsCopy.pak",
+      "digest": "sha256:00d8b3e726502b7e0b7ce12040e4c5f9079c30e76bca6c251900e1ce6a5e95b4",
+      "fileHashes": {
+        "AddonDesc.(UIAddon).xdb": "sha256:bb843aac1c5fd331b4c19500a1cc1029e27b83bd126c54a8d5514c7c818db583",
+        "Scripts/Engine.lua": "sha256:115d16e1d529371ea9850805e63dd9df97a476bdb38408d178d38934f8747350",
+        "Scripts/LibDnD.lua": "sha256:77f4fe48967d48c76befdff8805610b2702145a481e41c5f725e08416df91f47",
+        "Scripts/Main.lua": "sha256:d15f92b448f11403aa9b56be3f776368fce2c46680bd7451ff3d615ab9908ee3",
+        "Scripts/UI.lua": "sha256:1c1cdd0573bd85a34bea1449433c3572d613db7bd94817d10802327b5a5aef7f",
+        "Scripts/Util.lua": "sha256:bf7a664a7ebc3a76e103c5f0640c94567f3d2f2fbe58a1fda6d7cfeef783e15b",
+        "Texts/AddonDescription.txt": "sha256:37d9e218d55ffc52f5a1a8057dfe5e086ce33f245b1f210442a7dbafb9e0ffda",
+        "Texts/AddonName.txt": "sha256:ad3ba09c1b4613836cb9b4b4c4b0c1ec36ab54304bc0878e1c2984140ecb5693",
+        "Widgets/Copy.(WidgetButton).xdb": "sha256:9ef0dfc15df433fb93a9e729f8903b7ab31a4a4f9ece82962bd2b35de62314c9",
+        "Widgets/MainForm.(WidgetForm).xdb": "sha256:c46875f329130e31af81b336c6913ab11b447861fe65ecc54cd63e4a8757303f",
+        "addon-manifest.json": "sha256:af7dcbd56a5d4dfc7f818dec2f2f6e410c12c8981cc20332c25b6a11371a9718"
+      },
+      "version": "0.1.6"
+    }
+  ],
   "images": {
     "release/registry/cover.png": "sha256:fbd556e3e61cba1c8a0074627c42a2108b9873eb683504741cb72cb5fd0a544e",
     "release/registry/icon.png": "sha256:f7b12d8ef5b0fa6aa4e58ec8be4dd39550546b4c9fba310d5699c3bce245fd8c",

@@ -1,39 +1,39 @@
 {
   "addedAt": "2026-12-19T09:55:59+00:00",
   "changes": {
-    "added": 3,
-    "changed": 19,
+    "added": 0,
+    "changed": 4,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:2a430760084d67450a4374c899a070d0f6a32b8b5f4935f8d9ee71c28137e8bc",
+  "files": "sha256:5f4eef475e535d34a0d252cb3fa0525865174b345c8de80d710c868210b3cd01",
   "id": "153e3216-7383-574b-9bbf-06fabbc13b4f",
   "installName": "MyContacts",
-  "issue": 18,
+  "issue": 26,
   "manifest": {
     "digest": "sha256:65f1f6b039d8f7e4db617ccf40bb5e0e635bef1ef70450e787f504a83f023fd6",
     "path": "addon-manifest.json"
   },
-  "manifestCommit": "adb62b614b3329cb82922c4687423a58c42973f3",
+  "manifestCommit": "3c254cb45dc00abcbc98b7df5d9247ff711d3e8c",
   "ownerId": 44680085,
   "packageFields": "sha256:af74950e6f33a713c04328050704a0ada506c13710bbf5b7baecee208d7c206d",
   "references": {},
   "release": {
     "asset": "MyContacts.pak",
-    "assetId": 908178478,
-    "commit": "adb62b614b3329cb82922c4687423a58c42973f3",
-    "digest": "sha256:5e6337751a7b18783b3fd5270e4107e21f62b4bb26d1e6493595d06d4f1c0805",
+    "assetId": 910055519,
+    "commit": "3c254cb45dc00abcbc98b7df5d9247ff711d3e8c",
+    "digest": "sha256:cef99635662d35757bd99eab2e69e9d1dfd49b83bd2a47719ecc8dbf74efc043",
     "immutable": false,
-    "notesDigest": "sha256:ed50273d53664ab5caceece15db4b62cb328c56cbe6af876cae03312768ff3ec",
+    "notesDigest": "sha256:e521b3b8ed63f6fb70e2c384007f785868894589763eda4f712bbbe49b0a7ac8",
     "prerelease": true,
-    "releaseId": 489545088,
-    "size": 353010,
-    "tag": "v0.9.11",
-    "updatedAt": "2026-12-19T23:33:51Z",
-    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.9.11/MyContacts.pak",
-    "version": "0.9.11"
+    "releaseId": 489899885,
+    "size": 353547,
+    "tag": "v0.9.12",
+    "updatedAt": "2026-12-20T10:05:56Z",
+    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.9.12/MyContacts.pak",
+    "version": "0.9.12"
   },
   "repository": "sbulatnikov/MyContacts",
   "repositoryId": 1458806564,
-  "resources": "sha256:9aa0e9e620a5e48155d429cc60f268b5c7468cccf7a7794b361b23e9b0669365"
+  "resources": "sha256:0cb2caff96378c6a5aeee5cdf4a791e84d6ceec26ae4d86b8a0da5f829f65110"
 }

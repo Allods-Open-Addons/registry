@@ -1,39 +1,39 @@
 {
   "addedAt": "2026-12-19T09:58:46+00:00",
   "changes": {
-    "added": 11,
-    "changed": 0,
+    "added": 0,
+    "changed": 5,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:e7ffcc5c32be89878fb51badd5b0526e4a18fb34797417716bca413aa447eeb8",
+  "files": "sha256:85294f58bb522be060604deb8e63644cfd42c30f2d97f03490e31fbb3f3691da",
   "id": "3bde5705-525d-5893-8988-9a39dba20967",
   "installName": "StatsCopy",
-  "issue": 12,
+  "issue": 30,
   "manifest": {
     "digest": "sha256:af7dcbd56a5d4dfc7f818dec2f2f6e410c12c8981cc20332c25b6a11371a9718",
     "path": "addon-manifest.json"
   },
-  "manifestCommit": "2e0b7822589ca9c9ef17783f9ee2c2d9dd10cfc1",
+  "manifestCommit": "e84bd61755dc7cb7439f9157b0c72d20610420b2",
   "ownerId": 44680085,
   "packageFields": "sha256:6f4f57f5d4aaa5dd15d03efe4a49f9a75ea8d84f09ac708c1bdb97a996825adc",
   "references": {},
   "release": {
     "asset": "StatsCopy.pak",
-    "assetId": 905388063,
-    "commit": "2e0b7822589ca9c9ef17783f9ee2c2d9dd10cfc1",
-    "digest": "sha256:00d8b3e726502b7e0b7ce12040e4c5f9079c30e76bca6c251900e1ce6a5e95b4",
+    "assetId": 910059936,
+    "commit": "e84bd61755dc7cb7439f9157b0c72d20610420b2",
+    "digest": "sha256:859c4a871740b0751a20640f2a50477d9f658259ac253094128c52b7c1a53c51",
     "immutable": false,
-    "notesDigest": "sha256:09e93849089f1d2138b38328809b9585e1eb26e05773d307af5831bdc13f7672",
+    "notesDigest": "sha256:cede75c5bdab6a8c3ec95a8fcf2aec1fe0845105a28f1470c529a3e7e2d7e306",
     "prerelease": true,
-    "releaseId": 488968381,
-    "size": 11125,
-    "tag": "v0.1.6",
-    "updatedAt": "2026-12-19T09:58:08Z",
-    "url": "https://github.com/sbulatnikov/StatsCopy/releases/download/v0.1.6/StatsCopy.pak",
-    "version": "0.1.6"
+    "releaseId": 489900827,
+    "size": 11726,
+    "tag": "v0.1.7",
+    "updatedAt": "2026-12-20T10:07:20Z",
+    "url": "https://github.com/sbulatnikov/StatsCopy/releases/download/v0.1.7/StatsCopy.pak",
+    "version": "0.1.7"
   },
   "repository": "sbulatnikov/StatsCopy",
   "repositoryId": 1491942038,
-  "resources": "sha256:112956bac6f66bd0caca58ef87c06c703d7f5ecbe10a021882fa9e95dc0ff5e2"
+  "resources": "sha256:0f364e555c909458f21b0b7e4156f02a876df594121cc66b09f5b54748150c7f"
 }
