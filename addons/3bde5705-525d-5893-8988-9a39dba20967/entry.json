@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:85294f58bb522be060604deb8e63644cfd42c30f2d97f03490e31fbb3f3691da",
   "id": "3bde5705-525d-5893-8988-9a39dba20967",
+  "installName": "StatsCopy",
   "issue": 30,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "StatsCopy"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Копируйте назначения характеристик экипировки выбранного игрока с помощью инсигний."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "StatsCopy",
-    "release": {
-      "asset": "StatsCopy.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "экипировка"
-      },
-      {
-        "ru": "характеристики"
-      },
-      {
-        "ru": "игроки"
-      },
-      {
-        "ru": "инсигнии"
-      },
-      {
-        "ru": "слоты"
-      },
-      {
-        "ru": "атака"
-      },
-      {
-        "ru": "защита"
-      },
-      {
-        "ru": "копирование"
-      }
-    ]
+    "digest": "sha256:af7dcbd56a5d4dfc7f818dec2f2f6e410c12c8981cc20332c25b6a11371a9718",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "e84bd61755dc7cb7439f9157b0c72d20610420b2",
   "ownerId": 44680085,
+  "packageFields": "sha256:6f4f57f5d4aaa5dd15d03efe4a49f9a75ea8d84f09ac708c1bdb97a996825adc",
   "references": {},
   "release": {
     "asset": "StatsCopy.pak",
@@ -93,7 +24,7 @@
     "commit": "e84bd61755dc7cb7439f9157b0c72d20610420b2",
     "digest": "sha256:859c4a871740b0751a20640f2a50477d9f658259ac253094128c52b7c1a53c51",
     "immutable": false,
-    "notes": "<ul>\n<li>Если снять галочку Show у StatsCopy в AOPanelModFetish, отдельная кнопка появится на сохранённом месте. При повторном включении кнопки на панели отдельная скроется.</li>\n</ul>\n<p>Установка: положите <code>StatsCopy.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:cede75c5bdab6a8c3ec95a8fcf2aec1fe0845105a28f1470c529a3e7e2d7e306",
     "prerelease": true,
     "releaseId": 489900827,
     "size": 11726,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/StatsCopy",
   "repositoryId": 1491942038,
-  "resources": "sha256:3bade03dfcfd7090df3c9817d9976365cf8f81ca3310619d9233ffabd16c752b"
+  "resources": "sha256:0f364e555c909458f21b0b7e4156f02a876df594121cc66b09f5b54748150c7f"
 }

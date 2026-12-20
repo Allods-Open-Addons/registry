@@ -4,11 +4,10 @@
 def apply_conflicts(visible):
     groups: dict[str, set[str]] = {}
     for e in visible:
-        m = e["manifest"]
-        install = m.get("installName", m["name"])
+        install = e["installName"]
         paths = [install]
-        if m["release"]["asset"].endswith(".pak"):
-            paths.append(m["release"]["asset"])
+        if e["release"]["asset"].endswith(".pak"):
+            paths.append(e["release"]["asset"])
         for path in paths:
             groups.setdefault(path.casefold(), set()).add(e["id"])
     collisions: dict[str, set[str]] = {e["id"]: set() for e in visible}

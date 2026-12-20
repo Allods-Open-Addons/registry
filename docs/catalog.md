@@ -13,6 +13,9 @@ Use one release for each download session. Retry the entire refresh if publicati
 | `index.json` | Catalog entries and revocations |
 | `resources-<id>.json` | License data, sanitized HTML and Base64 PNG images |
 
+The files above are release artifacts. The [registry checkout](operations.md#review-a-request) stores source references and hashes.
+During publication the resource digest in each index entry is computed over the generated resource file distributed with that release.
+
 ## Index fields
 
 | Field | Meaning |

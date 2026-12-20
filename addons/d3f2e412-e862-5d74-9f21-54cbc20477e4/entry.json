@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:f6ff95338726e1fd1603012db4f7e964c51b3f41be623e185ade8ca2175c57a2",
   "id": "d3f2e412-e862-5d74-9f21-54cbc20477e4",
+  "installName": "MyLabs",
   "issue": 32,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "MyLabs"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Следите за рогами изобилия, ресурсами и наградами всех персонажей аккаунта."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "MyLabs",
-    "release": {
-      "asset": "MyLabs.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "лабиринт"
-      },
-      {
-        "ru": "ресурсы"
-      },
-      {
-        "ru": "персонажи"
-      },
-      {
-        "ru": "рога изобилия"
-      },
-      {
-        "ru": "награды"
-      },
-      {
-        "ru": "сундучок"
-      },
-      {
-        "ru": "коралл"
-      },
-      {
-        "ru": "эмбриум"
-      }
-    ]
+    "digest": "sha256:91d9ed2d7463e431a8e82a032c846b6e5c263d5548ff42f041ff9b7487e46afa",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "65dfdacb1d029aae3a754d961a2ccbd50c52990f",
   "ownerId": 44680085,
+  "packageFields": "sha256:8e452df5f4336d72d1ca8fad36adbb895324f7503cd6573a3108afc920d4d03e",
   "references": {},
   "release": {
     "asset": "MyLabs.pak",
@@ -93,7 +24,7 @@
     "commit": "65dfdacb1d029aae3a754d961a2ccbd50c52990f",
     "digest": "sha256:f0126e575eed88afa8db73d9a86cb988f922d53b199117010d80956a38ab66e2",
     "immutable": false,
-    "notes": "<ul>\n<li>Если снять галочку Show у MyLabs в AOPanelModFetish, отдельная кнопка появится на сохранённом месте. При повторном включении кнопки на панели отдельная скроется.</li>\n</ul>\n<p>Установка: положите <code>MyLabs.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:375f0419155cdb8de13356feebef8051d1a508ba4f5d18c5d2b3c6e5784f0aea",
     "prerelease": true,
     "releaseId": 489901354,
     "size": 211938,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/MyLabs",
   "repositoryId": 1458714473,
-  "resources": "sha256:674790ffa75d3779aa597760569b8d6fc8ec803767540150ce467936dfe7e068"
+  "resources": "sha256:bf3556b60196c742cf045b3f22bd8b28178dd5cc07d3ecf4da0d6811ba1f95ed"
 }

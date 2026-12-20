@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:5f4eef475e535d34a0d252cb3fa0525865174b345c8de80d710c868210b3cd01",
   "id": "153e3216-7383-574b-9bbf-06fabbc13b4f",
+  "installName": "MyContacts",
   "issue": 26,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "MyContacts"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Ведите заметки об игроках, отслеживайте смену ников и получайте предупреждения."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "MyContacts",
-    "release": {
-      "asset": "MyContacts.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "игроки"
-      },
-      {
-        "ru": "общение"
-      },
-      {
-        "ru": "заметки"
-      },
-      {
-        "ru": "гильдия"
-      },
-      {
-        "ru": "поиск"
-      },
-      {
-        "ru": "история ников"
-      },
-      {
-        "ru": "контакты"
-      },
-      {
-        "ru": "отметки"
-      }
-    ]
+    "digest": "sha256:65f1f6b039d8f7e4db617ccf40bb5e0e635bef1ef70450e787f504a83f023fd6",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "3c254cb45dc00abcbc98b7df5d9247ff711d3e8c",
   "ownerId": 44680085,
+  "packageFields": "sha256:af74950e6f33a713c04328050704a0ada506c13710bbf5b7baecee208d7c206d",
   "references": {},
   "release": {
     "asset": "MyContacts.pak",
@@ -93,7 +24,7 @@
     "commit": "3c254cb45dc00abcbc98b7df5d9247ff711d3e8c",
     "digest": "sha256:cef99635662d35757bd99eab2e69e9d1dfd49b83bd2a47719ecc8dbf74efc043",
     "immutable": false,
-    "notes": "<ul>\n<li>Если снять галочку Show у MyContacts в AOPanelModFetish, отдельная кнопка появится на сохранённом месте. При повторном включении кнопки на панели отдельная скроется.</li>\n</ul>\n<p>Установка: положите <code>MyContacts.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:e521b3b8ed63f6fb70e2c384007f785868894589763eda4f712bbbe49b0a7ac8",
     "prerelease": true,
     "releaseId": 489899885,
     "size": 353547,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/MyContacts",
   "repositoryId": 1458806564,
-  "resources": "sha256:3642a9c44c47b73fa6cd06675420621d7fb955813aab13ebd60947422d3f0315"
+  "resources": "sha256:0cb2caff96378c6a5aeee5cdf4a791e84d6ceec26ae4d86b8a0da5f829f65110"
 }

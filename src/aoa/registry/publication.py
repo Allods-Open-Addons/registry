@@ -8,15 +8,26 @@ from aoa.common import ID, check, digest
 from aoa.tuf.signing import sign_release
 from aoa.tuf.verification import authenticated_index
 
-from .catalog import catalog, dump, utc
+from .catalog import catalog, dump, load, utc
+from .links import release_notes, resolve
 
 
 def publish(root, dist, revision, serial, pin, secrets):
     index = catalog(root, revision, serial)
-    dump(dist / "index.json", index)
     for e in index["addons"]:
-        data = (root / "addons" / e["id"] / "resources.json").read_bytes()
-        (dist / ("resources-" + e["id"] + ".json")).write_bytes(data)
+        folder = root / "addons" / e["id"]
+        refs = load(folder / "resources.json")
+        e["manifest"], snapshot = resolve(e, refs)
+        del e["installName"], e["packageFields"]
+        if "notesDigest" in e["release"]:
+            e["release"]["notes"] = release_notes(e)
+            del e["release"]["notesDigest"]
+        snapshot.update(history=refs["history"], fileHashes=load(folder / "files.json"))
+        target = dist / ("resources-" + e["id"] + ".json")
+        dump(target, snapshot)
+        check(target.stat().st_size <= 45 * 1024**2, "Snapshot exceeds 45 MiB")
+        e["resources"] = digest(target.read_bytes())
+    dump(dist / "index.json", index)
     sign_release(root / "roots", dist, serial, pin, secrets)
 
 

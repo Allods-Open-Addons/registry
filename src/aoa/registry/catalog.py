@@ -5,8 +5,8 @@ import re
 from datetime import UTC, datetime, timedelta
 from uuid import NAMESPACE_URL, uuid5
 
-from aoa.common import ID, REPO, SHA, check, digest, version
-from aoa.manifest import validate
+from aoa.common import ID, REPO, SHA, check, digest, path_ok, version
+from aoa.manifest import FILES
 
 from .conflicts import apply_conflicts
 
@@ -17,14 +17,14 @@ def load(file):
 
 def dump(file, obj):
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_bytes(
-        (
-            json.dumps(
-                obj, indent=2, ensure_ascii=False, sort_keys=True, allow_nan=False
-            )
-            + "\n"
-        ).encode()
-    )
+    file.write_bytes(encode(obj))
+
+
+def encode(obj):
+    return (
+        json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True, allow_nan=False)
+        + "\n"
+    ).encode()
 
 
 def utc():
@@ -60,7 +60,13 @@ def entries(root):
     for p in sorted((root / "addons").glob("*/entry.json")):
         e = load(p)
         m = e["manifest"]
-        validate(m)
+        check(
+            set(m) == {"path", "digest"}
+            and m["path"] in FILES
+            and re.fullmatch(SHA, e["manifestCommit"]),
+            "Invalid manifest reference",
+        )
+        path_ok(e["installName"])
         id = p.parent.name
         check(
             re.fullmatch(ID, id) and id == e["id"] == addon_id(e["repositoryId"]),
@@ -68,8 +74,10 @@ def entries(root):
         )
         r = e["release"]
         version(r["tag"])
+        path_ok(r["asset"])
         check(
-            r["asset"] == m["release"]["asset"]
+            "/" not in r["asset"]
+            and "notes" not in r
             and r["version"] == r["tag"].removeprefix("v"),
             "Release mismatch",
         )
@@ -89,10 +97,22 @@ def entries(root):
                 e[key] == digest((p.parent / (key + ".json")).read_bytes()),
                 "Snapshot mismatch",
             )
+        refs = load(p.parent / "resources.json")
         check(
-            load(p.parent / "resources.json").get("fileHashes")
-            == load(p.parent / "files.json"),
-            "Package hashes mismatch",
+            set(refs) == {"docs", "images", "license", "history"}
+            and len(refs["license"]) == 1,
+            "Invalid resource references",
+        )
+        hashes = [m["digest"], e["packageFields"]]
+        if "notesDigest" in r:
+            hashes.append(r["notesDigest"])
+        for kind in ("docs", "images", "license"):
+            for path, value in refs[kind].items():
+                path_ok(path)
+                hashes.append(value)
+        check(
+            all(re.fullmatch(r"sha256:[a-f0-9]{64}", h) for h in hashes),
+            "Invalid reference digest",
         )
         check(e["repository"].lower() not in urls, "Duplicate repository URL")
         urls.add(e["repository"].lower())

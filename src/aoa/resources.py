@@ -7,7 +7,7 @@ import nh3
 from markdown_it import MarkdownIt
 from PIL import Image
 
-from aoa.common import check
+from aoa.common import check, digest
 
 MB = 1024**2
 
@@ -76,7 +76,13 @@ def clean(text, ext):
     )
 
 
-def resources(src, m):
+def resources(src, m, hashes=None):
+    def read(path, limit):
+        data = src.get(path, limit)
+        if hashes is not None:
+            hashes[path] = digest(data)
+        return data
+
     out = {"license": src.license(m), "docs": {}, "images": {}}
     a = m.get("assets", {})
     docs = a.get("docs", {})
@@ -89,7 +95,7 @@ def resources(src, m):
         paths.add("README.md")
     for p in sorted(paths):
         out["docs"][p] = clean(
-            src.get(p, 512 * 1024).decode("utf-8-sig"), p.rsplit(".", 1)[-1]
+            read(p, 512 * 1024).decode("utf-8-sig"), p.rsplit(".", 1)[-1]
         )
     imgs = a.get("images", {})
     image_paths = [imgs.get("main"), imgs.get("icon"), *imgs.get("carousel", [])]
@@ -101,7 +107,7 @@ def resources(src, m):
             if p == imgs.get("main")
             else 5 * MB
         )
-        data = src.get(p, limit)
+        data = read(p, limit)
         with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as img:
             check(
                 img.width * img.height <= 12000000 and getattr(img, "n_frames", 1) == 1,

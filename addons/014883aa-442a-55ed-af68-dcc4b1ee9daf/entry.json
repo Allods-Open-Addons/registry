@@ -8,84 +8,15 @@
   "enabled": true,
   "files": "sha256:e2e6d5d4156460e52665aed5b35ebbd5971d3fb6013be821b9357511e9b98c6e",
   "id": "014883aa-442a-55ed-af68-dcc4b1ee9daf",
+  "installName": "MyrrhAlert",
   "issue": 27,
   "manifest": {
-    "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
-    "assets": {
-      "docs": {
-        "readme": "README.md"
-      },
-      "images": {
-        "carousel": [
-          "release/registry/slide-1.png",
-          "release/registry/slide-2.png",
-          "release/registry/slide-3.png"
-        ],
-        "icon": "release/registry/icon.png",
-        "main": "release/registry/cover.png"
-      }
-    },
-    "authors": [
-      {
-        "github": "sbulatnikov",
-        "name": "NoMercy"
-      }
-    ],
-    "changelog": {
-      "ru": "release/changes.md"
-    },
-    "configs": [
-      "MyrrhAlert"
-    ],
-    "description": {
-      "full": {
-        "ru": "release/description.html"
-      },
-      "short": {
-        "ru": "Получайте предупреждения о нехватке мирры, мана-батарей и модулей памяти."
-      }
-    },
-    "license": {
-      "file": "LICENSE",
-      "id": "MIT"
-    },
-    "name": "MyrrhAlert",
-    "release": {
-      "asset": "MyrrhAlert.pak"
-    },
-    "schema": {
-      "version": "1.0.0"
-    },
-    "status": "beta",
-    "tags": [
-      {
-        "ru": "запасы"
-      },
-      {
-        "ru": "ресурсы"
-      },
-      {
-        "ru": "уведомления"
-      },
-      {
-        "ru": "мирра"
-      },
-      {
-        "ru": "мана-батареи"
-      },
-      {
-        "ru": "модули памяти"
-      },
-      {
-        "ru": "сумка"
-      },
-      {
-        "ru": "пороги"
-      }
-    ]
+    "digest": "sha256:feddf0327b64119348d2d1562cc585d05db5efaf83fb3f3dbb60ffb4d32f1861",
+    "path": "addon-manifest.json"
   },
   "manifestCommit": "5fcc4b6aeee486bdcb2f5b083798656965a18bdc",
   "ownerId": 44680085,
+  "packageFields": "sha256:20c3fa2af705cfefb26b8b883614d50b34cdcaed860c1e6086c3c7f235fb092d",
   "references": {},
   "release": {
     "asset": "MyrrhAlert.pak",
@@ -93,7 +24,7 @@
     "commit": "5fcc4b6aeee486bdcb2f5b083798656965a18bdc",
     "digest": "sha256:f78b06117ffb0fe67e5ee4eb6b3d0e0fe387d8eb86985c8dd316e07c5139e1e0",
     "immutable": false,
-    "notes": "<ul>\n<li>Открыть настройки теперь можно отдельной кнопкой с иконкой мирры. Кнопку можно перетаскивать. Если снять галочку Show у MyrrhAlert в AOPanelModFetish, отдельная кнопка появится на сохранённом месте. При повторном включении кнопки на панели отдельная скроется.</li>\n</ul>\n<p>Установка: положите <code>MyrrhAlert.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notesDigest": "sha256:21192edfcc58e5545a07ca32423e1bc7bc510eb3c63a3ebc12db332eb0bfc9ce",
     "prerelease": true,
     "releaseId": 489900161,
     "size": 57697,
@@ -104,5 +35,5 @@
   },
   "repository": "sbulatnikov/MyrrhAlert",
   "repositoryId": 1467651823,
-  "resources": "sha256:0b6a92697e52ca451618c58a85bfb51eadad17a886973cbbcd9eea641e0ac04e"
+  "resources": "sha256:3408dc30238d34735fcf599da79bd35c3148064ad2f0f19c26823f858a23317b"
 }

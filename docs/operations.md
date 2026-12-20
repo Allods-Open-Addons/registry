@@ -68,7 +68,13 @@ Use the [developer instructions](developer.md#check-the-files) to install the to
 
 The bot writes files only in `addons/<id>/`.
 The file `files.json` gives the digest for each package file.
-The file `resources.json` contains the license data, documents and images.
+The manifest reference in `entry.json` contains the path and SHA-256 of the source file.
+Resolve all source paths relative to `repository` at `manifestCommit`, including for metadata updates.
+`packageFields` hashes the package settings used to check metadata requests.
+`resources.json` maps document and image paths to source SHA-256 digests and the license path to the UTF-8 text digest without a BOM.
+It also records prior package versions and their file hashes. The current file inventory appears only in `files.json`.
+The release ID identifies the notes. `notesDigest` covers the sanitized HTML.
+`aoa registry audit` checks the local records. The pull request check fetches changed entries and verifies their sources and release assets.
 A metadata request keeps the previous release commit.
 A removal request sets `enabled` to false and keeps the ID.
 
@@ -80,6 +86,9 @@ Follow the [security procedure](../SECURITY.md) for a suspect release.
 
 The workflow runs after a push to `main` and each day at 04:17 UTC.
 The scheduled run renews the catalog. It does not search for addon updates.
+The publisher fetches active sources at their reviewed commits and checks all digests before signing.
+If a source is missing or release notes have changed, restore the reviewed content or review an update before retrying.
+Only the published catalog contains full manifests and rendered resources.
 Check the expiry date after each publication.
 If publication fails, correct the cause and start a new **Publish catalog** run on `main`.
 Do not reuse a serial number. Do not publish an incomplete draft.

@@ -6,12 +6,12 @@ from pathlib import Path
 
 from aoa.common import REPO, SHA, check, digest, version
 from aoa.github import Source
-from aoa.manifest import FILES, manifest
 from aoa.packages import inspect
 from aoa.paths import ROOT
-from aoa.resources import clean, resources
+from aoa.resources import clean
 
-from .catalog import addon_id, dump, entries, load, prior_releases, revoked, utc
+from .catalog import addon_id, dump, encode, entries, load, prior_releases, revoked, utc
+from .links import package_fields, read_manifest, reviewed_resources
 
 
 def request(issue):
@@ -107,21 +107,19 @@ def prepare(issue, root=ROOT, factory=Source):
             old["enabled"] and info["owner"]["id"] == old["ownerId"],
             "Inactive addon or new owner",
         )
-    m = manifest(src)
+    m, link, raw = read_manifest(src)
     links = old["references"] if kind == "Metadata" else references(m, current, id)
     folder = root / "addons" / id
     if old:
         check(
-            m.get("installName", m["name"])
-            == old["manifest"].get("installName", old["manifest"]["name"]),
+            m.get("installName", m["name"]) == old["installName"],
             "Installation name changed",
         )
     if kind == "Metadata":
-        for field in ["name", "release", "configs", "license"]:
-            check(
-                m.get(field) == old["manifest"].get(field),
-                "Use an update for package changes",
-            )
+        check(
+            package_fields(m) == old["packageFields"],
+            "Use an update for package changes",
+        )
         release = old["release"]
         files = load(folder / "files.json")
     else:
@@ -131,20 +129,19 @@ def prepare(issue, root=ROOT, factory=Source):
             )
         package, release = src.release(ref, m["release"]["asset"])
         if "notes" in release:
-            release["notes"] = clean(release["notes"], "md")
+            release["notesDigest"] = digest(clean(release.pop("notes"), "md").encode())
         check(digest(package) == release["digest"], "Package mismatch")
         with tempfile.TemporaryDirectory() as temp:
             tmp = Path(temp) / "input"
             tmp.write_bytes(package)
-            filename = next(p for p in FILES if p in src.files)
-            files = inspect(tmp, m, ref, source=(filename, src.get(filename, 65536)))
+            files = inspect(tmp, m, ref, source=(link["path"], raw))
     check(
         release["digest"] not in {x["digest"] for x in revoked(root)}, "Revoked package"
     )
-    snapshot = resources(src, m)
+    refs, snapshot = reviewed_resources(src, m)
     if old and kind == "Metadata":
         check(
-            snapshot["license"] == load(folder / "resources.json")["license"],
+            refs["license"] == load(folder / "resources.json")["license"],
             "License changed",
         )
     before = load(folder / "files.json") if old else {}
@@ -156,16 +153,18 @@ def prepare(issue, root=ROOT, factory=Source):
             ("changed", files.keys() & before.keys()),
         ]
     }
-    snapshot["history"] = prior_releases(
-        old, load(folder / "resources.json") if old else {}, release
+    refs["history"] = prior_releases(
+        old,
+        dict(load(folder / "resources.json"), fileHashes=before) if old else {},
+        release,
     )
-    snapshot["fileHashes"] = files
-    dump(folder / "resources.json", snapshot)
-    dump(folder / "files.json", files)
+    snapshot.update(fileHashes=files, history=refs["history"])
     check(
-        (folder / "resources.json").stat().st_size <= 45 * 1024**2,
+        len(encode(snapshot)) <= 45 * 1024**2,
         "Snapshot exceeds 45 MiB",
     )
+    dump(folder / "resources.json", refs)
+    dump(folder / "files.json", files)
     entry = dict(
         id=id,
         enabled=True,
@@ -174,7 +173,9 @@ def prepare(issue, root=ROOT, factory=Source):
         repositoryId=info["id"],
         repository=repo,
         references=links,
-        manifest=m,
+        manifest=link,
+        installName=m.get("installName", m["name"]),
+        packageFields=package_fields(m),
         manifestCommit=src.commit,
         release=release,
         addedAt=old["addedAt"] if old else utc().isoformat(),
