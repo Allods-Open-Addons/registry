@@ -1,14 +1,14 @@
 {
   "addedAt": "2026-12-19T09:55:28+00:00",
   "changes": {
-    "added": 109,
-    "changed": 0,
+    "added": 1,
+    "changed": 5,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:07e9869da256ce6fb1cb514d69db74d674d1859326f1b64224a3079eacdf66d8",
+  "files": "sha256:e2e6d5d4156460e52665aed5b35ebbd5971d3fb6013be821b9357511e9b98c6e",
   "id": "014883aa-442a-55ed-af68-dcc4b1ee9daf",
-  "issue": 4,
+  "issue": 27,
   "manifest": {
     "$schema": "https://raw.githubusercontent.com/Allods-Open-Addons/registry/main/schemas/1.0.0/addon-manifest.schema.json",
     "assets": {
@@ -84,25 +84,25 @@
       }
     ]
   },
-  "manifestCommit": "db06f1a1723f6267628889f2db716260e6184865",
+  "manifestCommit": "5fcc4b6aeee486bdcb2f5b083798656965a18bdc",
   "ownerId": 44680085,
   "references": {},
   "release": {
     "asset": "MyrrhAlert.pak",
-    "assetId": 905377073,
-    "commit": "db06f1a1723f6267628889f2db716260e6184865",
-    "digest": "sha256:930ea8fe45666bc15aaf63637f41c3bf4000e5db206afdb700bf1905dbdcee13",
+    "assetId": 910056818,
+    "commit": "5fcc4b6aeee486bdcb2f5b083798656965a18bdc",
+    "digest": "sha256:f78b06117ffb0fe67e5ee4eb6b3d0e0fe387d8eb86985c8dd316e07c5139e1e0",
     "immutable": false,
-    "notes": "<ul>\n<li>В пакет добавлен манифест для проверки аддона в Allods Open Addons Manager.</li>\n</ul>\n<p>Установка: положите <code>MyrrhAlert.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
+    "notes": "<ul>\n<li>Открыть настройки теперь можно отдельной кнопкой с иконкой мирры. Кнопку можно перетаскивать. Если снять галочку Show у MyrrhAlert в AOPanelModFetish, отдельная кнопка появится на сохранённом месте. При повторном включении кнопки на панели отдельная скроется.</li>\n</ul>\n<p>Установка: положите <code>MyrrhAlert.pak</code> в <code>&lt;папка игры&gt;\\data\\Mods\\Addons\\</code>.</p>\n",
     "prerelease": true,
-    "releaseId": 488966454,
-    "size": 56277,
-    "tag": "v0.1.4",
-    "updatedAt": "2026-12-19T09:54:59Z",
-    "url": "https://github.com/sbulatnikov/MyrrhAlert/releases/download/v0.1.4/MyrrhAlert.pak",
-    "version": "0.1.4"
+    "releaseId": 489900161,
+    "size": 57697,
+    "tag": "v0.1.5",
+    "updatedAt": "2026-12-20T10:06:21Z",
+    "url": "https://github.com/sbulatnikov/MyrrhAlert/releases/download/v0.1.5/MyrrhAlert.pak",
+    "version": "0.1.5"
   },
   "repository": "sbulatnikov/MyrrhAlert",
   "repositoryId": 1467651823,
-  "resources": "sha256:bfb4b97f6583ed65cbbb7637cd1bed29fdc3af07d80d195692c6883b4dc56f12"
+  "resources": "sha256:0b6a92697e52ca451618c58a85bfb51eadad17a886973cbbcd9eea641e0ac04e"
 }
