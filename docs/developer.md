@@ -61,7 +61,18 @@ Include at least one Lua source file.
 Copy the manifest from the root of the tagged repository to the directory that contains the descriptor.
 Keep the same file name and the same bytes. Do not change the line endings.
 Include only one manifest. You can use JSON, YML or YAML.
-For all other files, use only Lua source files, XDB files, TXT files and BIN resources.
+Apart from the manifest, the package may contain only Lua source files (`.lua`),
+XDB files (`.xdb`), text files (`.txt`) and binary resources (`.bin`, `.bev`, `.bsb`).
+
+For custom sounds, include the converted FMOD event project (`.bev`) and its sound banks (`.bsb`).
+In `FMODProject` XDB, reference the `.bev` file in `fmodProject` and each `.bsb` file in `fmodBanks/Item`.
+Leave source audio and intermediate FMOD exports (`.fev`, `.fsb`) out of the package.
+
+Use custom sounds sparingly. Each separate `FMODProject` can load its own copy of the same sound data into memory.
+Give your project a globally unique name and keep each bank within the 4 MiB limit described in the
+[Allods sound guide (Russian)](https://alloder.pro/forums/topic/6871-dobavlenie-svoih-zvukov-v-addony/).
+The registry applies the same checks to `.bev` and `.bsb` files as to `.bin` files.
+It does not parse FMOD data or enforce the game's bank size limit.
 
 Before installation, the client must check the SHA-256 digest of the downloaded package.
 For an installed PAK file or directory, Manager checks the file list and the SHA-256 digest of each file.

@@ -65,7 +65,10 @@ def inspect(file, m, tag, *, source=None, reviewed=None):
                 hashes[rel] = digest(raw)
                 continue
             suffix = Path(rel).suffix.lower()
-            check(suffix in {".txt", ".bin", ".xdb", ".lua"}, "Unapproved file type")
+            check(
+                suffix in {".txt", ".bin", ".xdb", ".lua", ".bev", ".bsb"},
+                "Unapproved file type",
+            )
             data = z.read(member)
             check(
                 not data.startswith((b"MZ", b"PK\x03\x04", b"\x7fELF")),
