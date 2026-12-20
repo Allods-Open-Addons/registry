@@ -17,6 +17,7 @@ from securesystemslib.signer import CryptoSigner
 from tuf.api.exceptions import LengthOrHashMismatchError, UnsignedMetadataError
 
 from aoa.common import digest, version
+from aoa.github import Source
 from aoa.manifest import SCHEMA, manifest, parse, validate
 from aoa.packages import inspect
 from aoa.paths import ROOT
@@ -52,6 +53,33 @@ class Tests(unittest.TestCase):
 
     def run_issue(self, *args):
         return prepare(issue(*args), self.root, Fake)
+
+    @patch("aoa.github.api")
+    @patch.object(Source, "get", return_value=b"license text")
+    def test_gpl_license(self, get, api):
+        src = Source.__new__(Source)
+        src.prefix, src.commit = "repos/example/addon/", "a" * 40
+        m = json.loads(EXAMPLE.read_bytes())
+        for major in (2, 3):
+            only = f"GPL-{major}.0-only"
+            later = f"GPL-{major}.0-or-later"
+            for declared, detected in ((only, only), (later, later), (later, only)):
+                m["license"] = dict(id=declared, file="LICENSE")
+                validate(m)
+                api.return_value = dict(path="LICENSE", license=dict(spdx_id=detected))
+                self.assertEqual(src.license(m), "license text")
+                self.assertEqual(m["license"]["id"], declared)
+                get.assert_called_with("LICENSE", 512 * 1024)
+            for declared, detected, path in (
+                (later, only, "COPYING"),
+                (later, f"GPL-{5 - major}.0-only", "LICENSE"),
+                (later, "NOASSERTION", "LICENSE"),
+                (only, later, "LICENSE"),
+            ):
+                m["license"]["id"] = declared
+                api.return_value = dict(path=path, license=dict(spdx_id=detected))
+                with self.assertRaisesRegex(ValueError, "GitHub license mismatch"):
+                    src.license(m)
 
     @patch("aoa.statistics.api")
     def test_download_lifecycle(self, api):

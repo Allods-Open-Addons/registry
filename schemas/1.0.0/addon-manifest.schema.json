@@ -132,7 +132,9 @@
             "BSD-3-Clause",
             "MPL-2.0",
             "GPL-2.0-only",
-            "GPL-3.0-only"
+            "GPL-2.0-or-later",
+            "GPL-3.0-only",
+            "GPL-3.0-or-later"
           ],
           "description": "Use an accepted SPDX identifier. The identifier must agree with the license file.",
           "examples": [

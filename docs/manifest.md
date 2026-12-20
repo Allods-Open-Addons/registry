@@ -50,9 +50,16 @@ Use one SPDX identifier from this list.
 - `BSD-3-Clause`
 - `MPL-2.0`
 - `GPL-2.0-only`
+- `GPL-2.0-or-later`
 - `GPL-3.0-only`
+- `GPL-3.0-or-later`
 
 The GitHub license API must identify the same file and license.
+For GPL 2.0 and 3.0, GitHub may report `-only` for the standard license text
+even when the author grants permission to use later versions.
+In that case, declare `-or-later` for the same version in the manifest and
+include an explicit grant in the README or source headers. Reviewers must
+verify that grant. The catalog keeps the declared SPDX identifier.
 The reviewer checks the license terms and the notices for other components.
 The registry does not accept proprietary addons.
 
