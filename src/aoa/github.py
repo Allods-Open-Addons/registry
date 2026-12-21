@@ -117,6 +117,9 @@ class Source:
         # The standard GPL text alone cannot establish the author's later-version grant.
         declared = spec["id"]
         detected = data["license"]["spdx_id"]
+        # GitHub also returns legacy SPDX IDs for the standard GPL texts.
+        if detected in ("GPL-2.0", "GPL-3.0"):
+            detected += "-only"
         matches = detected == declared or (declared, detected) in (
             ("GPL-2.0-or-later", "GPL-2.0-only"),
             ("GPL-3.0-or-later", "GPL-3.0-only"),
