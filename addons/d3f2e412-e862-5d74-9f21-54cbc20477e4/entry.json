@@ -2,38 +2,38 @@
   "addedAt": "2026-12-19T09:56:53+00:00",
   "changes": {
     "added": 0,
-    "changed": 4,
+    "changed": 5,
     "removed": 0
   },
   "enabled": true,
-  "files": "sha256:f6ff95338726e1fd1603012db4f7e964c51b3f41be623e185ade8ca2175c57a2",
+  "files": "sha256:0c10f79bd895f7f01012e5772b3fcbbc3ed490477fa03058966c6552551b0386",
   "id": "d3f2e412-e862-5d74-9f21-54cbc20477e4",
   "installName": "MyLabs",
-  "issue": 32,
+  "issue": 45,
   "manifest": {
     "digest": "sha256:91d9ed2d7463e431a8e82a032c846b6e5c263d5548ff42f041ff9b7487e46afa",
     "path": "addon-manifest.json"
   },
-  "manifestCommit": "65dfdacb1d029aae3a754d961a2ccbd50c52990f",
+  "manifestCommit": "184347737cbe6f8b3707a2005c241da02587a1ee",
   "ownerId": 44680085,
   "packageFields": "sha256:8e452df5f4336d72d1ca8fad36adbb895324f7503cd6573a3108afc920d4d03e",
   "references": {},
   "release": {
     "asset": "MyLabs.pak",
-    "assetId": 910062840,
-    "commit": "65dfdacb1d029aae3a754d961a2ccbd50c52990f",
-    "digest": "sha256:f0126e575eed88afa8db73d9a86cb988f922d53b199117010d80956a38ab66e2",
+    "assetId": 917382918,
+    "commit": "184347737cbe6f8b3707a2005c241da02587a1ee",
+    "digest": "sha256:5a2d88e9e0c2fef37711a6be0898e34bfc4e47c21494686d02999b746aa36ee4",
     "immutable": false,
-    "notesDigest": "sha256:375f0419155cdb8de13356feebef8051d1a508ba4f5d18c5d2b3c6e5784f0aea",
+    "notesDigest": "sha256:c6d278748a4a6eb509faee1f15c0c4a14369e7abc877b8bba07fbd339a47283b",
     "prerelease": true,
-    "releaseId": 489901354,
-    "size": 211938,
-    "tag": "v0.9.10",
-    "updatedAt": "2026-12-20T10:08:06Z",
-    "url": "https://github.com/sbulatnikov/MyLabs/releases/download/v0.9.10/MyLabs.pak",
-    "version": "0.9.10"
+    "releaseId": 491686470,
+    "size": 211931,
+    "tag": "v0.9.11",
+    "updatedAt": "2026-12-21T18:54:02Z",
+    "url": "https://github.com/sbulatnikov/MyLabs/releases/download/v0.9.11/MyLabs.pak",
+    "version": "0.9.11"
   },
   "repository": "sbulatnikov/MyLabs",
   "repositoryId": 1458714473,
-  "resources": "sha256:bf3556b60196c742cf045b3f22bd8b28178dd5cc07d3ecf4da0d6811ba1f95ed"
+  "resources": "sha256:bfdd2f0ab5e955705662781b6b50a6b692ae6fbd4c5b38a71523f8efbf097976"
 }
