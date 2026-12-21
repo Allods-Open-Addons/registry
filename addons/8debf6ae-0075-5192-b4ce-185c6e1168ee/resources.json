@@ -1,0 +1,15 @@
+{
+  "docs": {
+    "CHANGELOG.md": "sha256:3ff07e59076447173600f63e6dbd6b2d30b0773c80bb7a0094426c7bbde9b993",
+    "README.md": "sha256:f0a37abad3dbbaa23c8ce833ae4e78c0b0e435d1577ce1b0b09346c6bca4b1f8",
+    "docs/usage.en.md": "sha256:e248f2e77ccb0ca2c0361b999cdb7382130f608fced8c60437f98335041a030c",
+    "docs/usage.md": "sha256:41a8f51f5a115a0de54ae4a8ef635e4a9d89ab28242bc42c3fb58a73b5cede86"
+  },
+  "history": [],
+  "images": {
+    "docs/screenshot.png": "sha256:1a703db20e0f6835a7819db990b89f8bd3ae3f6bac47bd3deb261f2fc893e76c"
+  },
+  "license": {
+    "LICENSE": "sha256:589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+  }
+}

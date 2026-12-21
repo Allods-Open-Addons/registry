@@ -1,0 +1,39 @@
+{
+  "addedAt": "2026-12-21T19:02:44+00:00",
+  "changes": {
+    "added": 640,
+    "changed": 0,
+    "removed": 0
+  },
+  "enabled": true,
+  "files": "sha256:a594a576b36f4245372e7bb81a645c2bc0e62f3de75cf02260e83dce28b76c0e",
+  "id": "8debf6ae-0075-5192-b4ce-185c6e1168ee",
+  "installName": "ModernBossMod",
+  "issue": 43,
+  "manifest": {
+    "digest": "sha256:0ee1212bf2e5e399d12b954b16baf916b66e1de1eb1f6382f0e88fff19b75403",
+    "path": "addon-manifest.json"
+  },
+  "manifestCommit": "2fefb147c110d54cfe7f2f6e388b5b337ff97cfe",
+  "ownerId": 333526840,
+  "packageFields": "sha256:3c62d56049d102b5d4d4c4cf41b2d167e9a49350d89cc6645fbac096d4d14cb7",
+  "references": {},
+  "release": {
+    "asset": "ModernBossMod.pak",
+    "assetId": 916557580,
+    "commit": "2fefb147c110d54cfe7f2f6e388b5b337ff97cfe",
+    "digest": "sha256:c3d9bf287bd4e113fdfc9749046bf96a45c8970a03fb3dd9c083d334d8e3653f",
+    "immutable": false,
+    "notesDigest": "sha256:4e19b09c2eb29ab253278527d141d6df207e96f59005ba4d8658aa0f66b1d78a",
+    "prerelease": false,
+    "releaseId": 491438891,
+    "size": 1322818,
+    "tag": "v0.9.0",
+    "updatedAt": "2026-12-21T15:38:58Z",
+    "url": "https://github.com/Hersir612/ModernBossMod/releases/download/v0.9.0/ModernBossMod.pak",
+    "version": "0.9.0"
+  },
+  "repository": "Hersir612/ModernBossMod",
+  "repositoryId": 1505844876,
+  "resources": "sha256:7b9e8600de443c3a0227256583ae4b43db730480081aebd599a3f66ec56a9eb2"
+}
