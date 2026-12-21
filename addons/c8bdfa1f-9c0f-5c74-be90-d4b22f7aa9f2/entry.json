@@ -1,39 +1,39 @@
 {
   "addedAt": "2026-12-19T09:43:39+00:00",
   "changes": {
-    "added": 16,
-    "changed": 19,
-    "removed": 1
+    "added": 6,
+    "changed": 6,
+    "removed": 0
   },
   "enabled": true,
-  "files": "sha256:0f13673aec73bded0e07930e3cbf8eb198f48d37b32be61b093919f74a4b6727",
+  "files": "sha256:d651486310179d9fb48b675d2e80c11fa172cad36487904b71ff4fe6d999271e",
   "id": "c8bdfa1f-9c0f-5c74-be90-d4b22f7aa9f2",
   "installName": "BestAutoAccept",
-  "issue": 36,
+  "issue": 41,
   "manifest": {
     "digest": "sha256:49bbeaf4691d3395ed06c9627ab6fe47fe53cc18c2a749f79f457139635aba06",
     "path": "addon-manifest.json"
   },
-  "manifestCommit": "ce4518d86d3e502077d8a4e0fa2902845cbee8a9",
+  "manifestCommit": "6b45b218f377763076f8eb7af23a1dea5874a4d2",
   "ownerId": 44680085,
   "packageFields": "sha256:388357dc86ff7e330810c9fcd0cd1ccb17f5d0613fe00cdabb409d2213668b4b",
   "references": {},
   "release": {
     "asset": "BestAutoAccept.pak",
-    "assetId": 911250644,
-    "commit": "ce4518d86d3e502077d8a4e0fa2902845cbee8a9",
-    "digest": "sha256:b6e7f486a5a8307470307557e321bd803fd4410a5546a7b98c9d97ffb8b2b3a1",
+    "assetId": 913319939,
+    "commit": "6b45b218f377763076f8eb7af23a1dea5874a4d2",
+    "digest": "sha256:efc4bac11152eb3ab40078f8aac2fbd89852e41f01c98f0c2d0683abc51d7c3f",
     "immutable": false,
-    "notesDigest": "sha256:956a2d5196c5efee4df0829dd122c1897dadb253ecbf42f9581c5e2c8c43d6d8",
+    "notesDigest": "sha256:dc0847c0f8c48aa450be86a4e917563cc405cb43216b76ebc06b337f7b647a1f",
     "prerelease": true,
-    "releaseId": 490140573,
-    "size": 242866,
-    "tag": "v0.10.13",
-    "updatedAt": "2026-12-20T15:22:17Z",
-    "url": "https://github.com/sbulatnikov/BestAutoAccept/releases/download/v0.10.13/BestAutoAccept.pak",
-    "version": "0.10.13"
+    "releaseId": 490563953,
+    "size": 247798,
+    "tag": "v0.10.16",
+    "updatedAt": "2026-12-21T01:02:31Z",
+    "url": "https://github.com/sbulatnikov/BestAutoAccept/releases/download/v0.10.16/BestAutoAccept.pak",
+    "version": "0.10.16"
   },
   "repository": "sbulatnikov/BestAutoAccept",
   "repositoryId": 1458958085,
-  "resources": "sha256:e7fa47c2c5a9933cbeaba56cb302dbcc0d19f93626f55b875359b6f2c8e0aa3f"
+  "resources": "sha256:dc5a137c2e136ab9ff093ed8a33443009f9d4caf4baef69aa2a118ab5cb2e653"
 }
