@@ -64,7 +64,14 @@ class Tests(unittest.TestCase):
         for major in (2, 3):
             only = f"GPL-{major}.0-only"
             later = f"GPL-{major}.0-or-later"
-            for declared, detected in ((only, only), (later, later), (later, only)):
+            legacy = f"GPL-{major}.0"
+            for declared, detected in (
+                (only, only),
+                (later, later),
+                (later, only),
+                (only, legacy),
+                (later, legacy),
+            ):
                 m["license"] = dict(id=declared, file="LICENSE")
                 validate(m)
                 api.return_value = dict(path="LICENSE", license=dict(spdx_id=detected))
@@ -73,6 +80,9 @@ class Tests(unittest.TestCase):
                 get.assert_called_with("LICENSE", 512 * 1024)
             for declared, detected, path in (
                 (later, only, "COPYING"),
+                (later, legacy, "COPYING"),
+                (later, f"GPL-{5 - major}.0", "LICENSE"),
+                ("MIT", legacy, "LICENSE"),
                 (later, f"GPL-{5 - major}.0-only", "LICENSE"),
                 (later, "NOASSERTION", "LICENSE"),
                 (only, later, "LICENSE"),
