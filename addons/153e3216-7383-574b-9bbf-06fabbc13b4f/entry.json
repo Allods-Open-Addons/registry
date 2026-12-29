@@ -1,39 +1,39 @@
 {
   "addedAt": "2026-12-19T09:55:59+00:00",
   "changes": {
-    "added": 0,
-    "changed": 4,
-    "removed": 0
+    "added": 102,
+    "changed": 143,
+    "removed": 7
   },
   "enabled": true,
-  "files": "sha256:67a420a28e41a737ca303180f41542797e8fc8cc4cb2efc8379e7288cc6d981a",
+  "files": "sha256:cfc5c8e00babc4210eb7342f54bc95d79be454458966ea87bae9f2f0c168eea9",
   "id": "153e3216-7383-574b-9bbf-06fabbc13b4f",
   "installName": "MyContacts",
-  "issue": 48,
+  "issue": 51,
   "manifest": {
     "digest": "sha256:65f1f6b039d8f7e4db617ccf40bb5e0e635bef1ef70450e787f504a83f023fd6",
     "path": "addon-manifest.json"
   },
-  "manifestCommit": "357dcb65c502456e403871c7c9a85337d89ad85c",
+  "manifestCommit": "badcba007ffebb0aca5901b194c08d0f5f4310df",
   "ownerId": 44680085,
   "packageFields": "sha256:af74950e6f33a713c04328050704a0ada506c13710bbf5b7baecee208d7c206d",
   "references": {},
   "release": {
     "asset": "MyContacts.pak",
-    "assetId": 930690688,
-    "commit": "357dcb65c502456e403871c7c9a85337d89ad85c",
-    "digest": "sha256:eaa6a480eff9dca4d7bf9bd6a3005b8d7fff1c52ac6d194d74072dfa966fb097",
+    "assetId": 967094107,
+    "commit": "badcba007ffebb0aca5901b194c08d0f5f4310df",
+    "digest": "sha256:61168d8a4059c5b24991f11560b3e39ad48e314838c7445718e612595bfb7dc0",
     "immutable": false,
-    "notesDigest": "sha256:62e73dbfe617ff5200efc8118dbbe7cf5732bda003bc83fd517c024c2bda19ac",
+    "notesDigest": "sha256:1822fe1be67ad6b1bd66bfed8a5a9f5d44d024ed1b57aee2dc9cc229a4ec7b22",
     "prerelease": true,
-    "releaseId": 495287491,
-    "size": 353671,
-    "tag": "v0.9.13",
-    "updatedAt": "2026-12-23T21:58:15Z",
-    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.9.13/MyContacts.pak",
-    "version": "0.9.13"
+    "releaseId": 502925672,
+    "size": 419178,
+    "tag": "v0.10.0",
+    "updatedAt": "2026-12-29T19:39:50Z",
+    "url": "https://github.com/sbulatnikov/MyContacts/releases/download/v0.10.0/MyContacts.pak",
+    "version": "0.10.0"
   },
   "repository": "sbulatnikov/MyContacts",
   "repositoryId": 1458806564,
-  "resources": "sha256:1e357104bf3174beda698e5509511f593ab022f65c18eda80a691aed68cf7f52"
+  "resources": "sha256:9177fe6db8b87e98de4f6a43fd87c9ad15bdc52b3ef866b3ad13ce4f8db94ca4"
 }
