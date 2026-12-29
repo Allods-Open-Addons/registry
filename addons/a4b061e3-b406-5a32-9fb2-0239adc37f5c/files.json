@@ -1,0 +1,15 @@
+{
+  "AddonDesc.(UIAddon).xdb": "sha256:b375ebfcfc90154465d5dbe66de78826cd728d2cc80a00b1b6d1095e8d860b5b",
+  "Scripts/Main.lua": "sha256:eced770c6b998824054312c84e746ac73652f155cc0d57bc6964dcae186ae482",
+  "Scripts/UI.lua": "sha256:a1756e8cc185ab813fbe117a8ea56d7e0c04154bbdb7ccdcd729c53e4eec1cdf",
+  "Scripts/Util.lua": "sha256:b46befe2fb522ebac84d1010399086d120d5c19312a5a2255e7e98b1844bba19",
+  "Texts/AddonDescription.txt": "sha256:52d616c2ad63f1105d1e098e190a5ced97375b9b8a5cbfae35cbbfc5c4133e7b",
+  "Texts/AddonName.txt": "sha256:e50dea498abddf5368b6e2d74ba3a97afe3ca69be0f273ccac805e98c17f4f25",
+  "Widgets/BattleMark.(WidgetPanel).xdb": "sha256:263a32116a4a005ea4b763bbb1ab272eca28a648aa33ffed8bdd736da6246883",
+  "Widgets/MainForm.(WidgetForm).xdb": "sha256:e5138acc2598b2179b831487dd6dda06fc7cf4e910e2844def0260b3c131a8a6",
+  "Widgets/Textures/BattleMark.(UITexture).bin": "sha256:b4048939c6a4372d22177893fcef121c6bfcb985599cdc26761dee836da996dd",
+  "Widgets/Textures/BattleMark.(UITexture).xdb": "sha256:a661f998a085bbdd02aa2f4d522dccb1051e0b892a23309f33934f7368c27304",
+  "Widgets/Textures/BattleMark.Stretch.(WidgetLayerSimpleTexture).xdb": "sha256:e4dfd74c9502331b3f56fef788f1e3e01d5bfeec98218bea9719d79bfc4e28f5",
+  "Widgets/Textures/BattleMark.Studio.(UISingleTexture).xdb": "sha256:e530d48769c07bb0299a23e932160f6ad037c641bfb868079c8ca9a3d6be14a2",
+  "addon-manifest.json": "sha256:bb4ceebe83608e57a8ca277b24289d5a6eea8af50bda665bcd757d05c1da4713"
+}

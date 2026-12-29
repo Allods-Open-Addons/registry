@@ -1,0 +1,39 @@
+{
+  "addedAt": "2026-12-29T19:40:27+00:00",
+  "changes": {
+    "added": 13,
+    "changed": 0,
+    "removed": 0
+  },
+  "enabled": true,
+  "files": "sha256:4fd4d445a4bcb995c07495b842c79beb7cdebe69cbf95f3fa83fe4813a372d33",
+  "id": "a4b061e3-b406-5a32-9fb2-0239adc37f5c",
+  "installName": "CombatFrame",
+  "issue": 50,
+  "manifest": {
+    "digest": "sha256:bb4ceebe83608e57a8ca277b24289d5a6eea8af50bda665bcd757d05c1da4713",
+    "path": "addon-manifest.json"
+  },
+  "manifestCommit": "0ceb7d3074d5bfec30204e0c45dcb900b6f7ef24",
+  "ownerId": 44680085,
+  "packageFields": "sha256:9ab7e43f083e639b9f0b2a39be0831f227d163ebbcb5731e20b11a897ce39aa5",
+  "references": {},
+  "release": {
+    "asset": "CombatFrame.pak",
+    "assetId": 967094333,
+    "commit": "0ceb7d3074d5bfec30204e0c45dcb900b6f7ef24",
+    "digest": "sha256:a40792457733ea68b0a10695135479ff3e40f895b1673a63d7631a55aa005b0e",
+    "immutable": false,
+    "notesDigest": "sha256:249417120e90ad6a07ee9284670a93d5abaf17e9204db80177f3acdd0513a091",
+    "prerelease": true,
+    "releaseId": 502925740,
+    "size": 12699,
+    "tag": "v0.2.2",
+    "updatedAt": "2026-12-29T19:39:53Z",
+    "url": "https://github.com/sbulatnikov/CombatFrame/releases/download/v0.2.2/CombatFrame.pak",
+    "version": "0.2.2"
+  },
+  "repository": "sbulatnikov/CombatFrame",
+  "repositoryId": 1517120503,
+  "resources": "sha256:4456db04fe61772fcf8f1821fb5510a618e277ecc585fb093d601c1ba310e088"
+}
