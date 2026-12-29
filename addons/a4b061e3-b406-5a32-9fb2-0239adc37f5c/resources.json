@@ -1,0 +1,15 @@
+{
+  "docs": {
+    "README.md": "sha256:a349195f164cefa1217993a92f10043010570b57e5f08dc34a583dd03cf5c347",
+    "release/changes.md": "sha256:0a52abee19b38496a0750e01dac07d2a65d8502c1e2b28f4dcd8d1327dbc1d3f",
+    "release/description.html": "sha256:d63bb097cc3e8464e6832cf36b2b6d630ee23f8f5a4a08e430b3f7b8aadd6ba4"
+  },
+  "history": [],
+  "images": {
+    "release/registry/cover.png": "sha256:44783d6834e493919e3ec4ad522af49767c1cfeb85bac82491cd5bc425e0a237",
+    "release/registry/icon.png": "sha256:d8e48bc250a500c63c73cabcf029d8c1c96f7dc396ed0ee1a95a3662dea0cbb3"
+  },
+  "license": {
+    "LICENSE": "sha256:94678c2ee2b37a2a0935ae9e7ed2a372de70b77652d195f7836a16b4502adf0f"
+  }
+}
